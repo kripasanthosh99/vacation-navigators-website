@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacation Navigators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a backwater-green world with marigold accents; a hero scene, then state cards, a filterable package grid, and an enquiry form that opens WhatsApp. */
+:root{
+  --green-deep:#0d3b32;
+  --green:#1d6b55;
+  --leaf:#d9ebe2;
+  --paper:#f5f8f4;
+  --ink:#16241f;
+  --muted:#53665e;
+  --marigold:#f0a81c;
+  --marigold-deep:#c9840a;
+  --line:#d3e0d8;
+  --display:"DM Serif Display", Georgia, "Times New Roman", serif;
+  --body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+
+/* Header */
+header{background:var(--green-deep);color:#fff;position:sticky;top:0;z-index:10}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;max-width:1140px;margin:0 auto;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{flex:none}
+.brand b{font-family:var(--display);font-weight:400;font-size:1.35rem;letter-spacing:.01em}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav ul a{text-decoration:none;font-weight:500;font-size:.95rem;opacity:.9}
+.nav ul a:hover{opacity:1;color:var(--marigold)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--marigold);color:var(--green-deep);border:0;border-radius:999px;padding:12px 22px;font:700 .95rem var(--body);text-decoration:none;cursor:pointer}
+.btn:hover{background:#ffbb33}
+.btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn.small{padding:9px 16px;font-size:.88rem}
+
+/* Hero */
+.hero{background:var(--green-deep);color:#fff;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;padding:48px 20px 40px;max-width:1140px;margin:0 auto}
+.hero-grid > *{min-width:0}
+.kicker{color:var(--marigold);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+.hero h1{font-size:clamp(2.3rem,5vw,3.7rem);margin:12px 0 16px}
+.hero h1 em{color:var(--marigold);font-style:italic}
+.hero p{font-size:1.1rem;color:#cfe3d9;max-width:52ch;margin:0 0 26px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:34px}
+.hero-stats{display:flex;gap:30px;flex-wrap:wrap;padding-bottom:44px}
+.hero-stats div{font-size:.88rem;color:#b9d3c7}
+.hero-stats strong{display:block;font-family:var(--display);font-weight:400;font-size:1.8rem;color:#fff}
+.scene{width:100%;height:auto;display:block;align-self:center;border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+
+/* Sections */
+section{padding:72px 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:32px}
+.head h2{font-size:clamp(1.9rem,3.6vw,2.6rem);color:var(--green-deep)}
+.head p{color:var(--muted);max-width:48ch;margin:8px 0 0}
+
+/* States */
+.states{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.state{border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column}
+.state .art{height:220px;display:block;width:100%;object-fit:cover;object-position:center 45%}
+.state .txt{padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.state h3{font-size:1.6rem;color:var(--green-deep)}
+.state .tag{font-size:.85rem;color:var(--green);font-weight:600}
+.state p{margin:0;color:var(--muted);font-size:.95rem}
+.state .places{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:.78rem;font-weight:600;background:var(--leaf);color:var(--green-deep);padding:4px 10px;border-radius:999px}
+
+/* Packages */
+#packages{background:#fff;border-block:1px solid var(--line)}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{font:600 .9rem var(--body);border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;align-items:start}
+.pkg{border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;background:var(--paper);position:relative}
+.pkg .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.pkg .st{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.pkg .dur{font-size:.8rem;font-weight:700;background:var(--green-deep);color:#fff;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.pkg h3{font-size:1.4rem;color:var(--green-deep)}
+.route{font-size:.9rem;color:var(--muted);margin:0}
+.pkg ul{margin:0;padding-left:18px;font-size:.92rem}
+.pkg ul li{margin:2px 0}
+.pkg .bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:10px;padding-top:12px;border-top:1px dashed var(--line)}
+.price{font-variant-numeric:tabular-nums}
+.price small{display:block;font-size:.75rem;color:var(--muted)}
+.price b{font-size:1.3rem;color:var(--ink)}
+.popular{position:absolute;top:-11px;left:22px;background:var(--marigold);color:var(--green-deep);font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+.thumb{display:block;width:calc(100% + 36px);margin:-18px -18px 6px;aspect-ratio:3/2;object-fit:cover;border-radius:14px 14px 0 0}
+.pkg .thumb{width:calc(100% + 44px);margin:-22px -22px 4px;border-radius:16px 16px 0 0}
+.pkg.has-img .popular{top:12px;left:12px}
+.place.has-img{overflow:hidden}
+.pkg.hl-pkg{box-shadow:0 0 0 3px var(--marigold)}
+.note{font-size:.85rem;color:var(--muted);margin-top:20px}
+
+/* Why */
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.why div{padding:22px;border-radius:16px;background:var(--leaf)}
+.why h3{font-size:1.25rem;color:var(--green-deep);margin-bottom:6px}
+.why p{margin:0;font-size:.93rem;color:#33493f}
+.why .n{font-family:var(--display);font-size:2rem;color:var(--green);line-height:1;display:block;margin-bottom:10px}
+
+/* Enquiry */
+#enquire{background:var(--green-deep);color:#fff}
+#enquire .head h2{color:#fff}
+#enquire .head p{color:#b9d3c7}
+.enq{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:start}
+.enq > *{min-width:0}
+form{background:#fff;color:var(--ink);border-radius:18px;padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-weight:600;font-size:.88rem}
+input,select,textarea{font:inherit;font-size:.95rem;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green)}
+textarea{resize:vertical;min-height:80px}
+.form-actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.form-actions .btn{background:var(--green);color:#fff}
+.form-actions .btn:hover{background:var(--green-deep)}
+#result{grid-column:1/-1;display:none;background:var(--leaf);border-radius:12px;padding:16px;font-size:.92rem}
+#result.show{display:block}
+#result pre{white-space:pre-wrap;font-family:var(--body);margin:8px 0 12px;font-size:.9rem}
+#result .row{display:flex;gap:10px;flex-wrap:wrap}
+#result .btn{background:var(--green-deep);color:#fff}
+.contact{display:flex;flex-direction:column;gap:14px}
+.contact .card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:18px 20px}
+.contact .label{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--marigold);font-weight:700}
+.contact .val{font-size:1.2rem;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+.contact .sub{font-size:.88rem;color:#b9d3c7}
+
+/* Reviews */
+.rev-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.score{font-family:var(--display);font-size:3.2rem;line-height:1;color:var(--green-deep)}
+.stars{color:var(--marigold-deep);font-size:1.3rem;letter-spacing:2px}
+.rev-top small{display:block;color:var(--muted);font-size:.88rem}
+.reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.review{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;margin:0}
+.review blockquote{margin:0;font-size:1.02rem;color:var(--ink)}
+.review figcaption{margin-top:auto;display:flex;justify-content:space-between;gap:10px;font-size:.88rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
+.review figcaption b{color:var(--green-deep)}
+.services{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.services span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:600;color:var(--green-deep)}
+.rv-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:32px;align-items:start}
+.rv-grid > *{min-width:0}
+.rv-intro{background:var(--leaf);border-radius:18px;padding:28px}
+.rv-intro h3{font-size:1.5rem;color:var(--green-deep);margin-bottom:10px}
+.rv-intro p{margin:0 0 12px;color:#33493f}
+.rv-intro ol{margin:0;padding-left:20px;color:#33493f}
+.rv-intro li{margin:4px 0}
+#rv-form{background:#fff;border:1px solid var(--line)}
+.star-pick{display:flex;gap:4px;flex-direction:row-reverse;justify-content:flex-end}
+.star-pick input{position:absolute;opacity:0;width:1px;height:1px}
+.star-pick label{font-size:2rem;line-height:1;color:var(--line);cursor:pointer;font-weight:400}
+.star-pick input:checked ~ label,.star-pick label:hover,.star-pick label:hover ~ label{color:var(--marigold)}
+.star-pick input:focus-visible + label{outline:3px solid var(--marigold);border-radius:4px}
+#rv-result{grid-column:1/-1;display:none;background:var(--leaf);border-radius:12px;padding:16px;font-size:.92rem}
+#rv-result.show{display:block}
+#rv-result pre{white-space:pre-wrap;font-family:var(--body);margin:8px 0 12px;font-size:.9rem}
+#rv-result .btn{background:var(--green-deep);color:#fff}
+@media (max-width:900px){.rv-grid{grid-template-columns:1fr}}
+.rating{display:flex;align-items:center;gap:24px;flex-wrap:wrap;background:var(--green-deep);color:#fff;border-radius:18px;padding:26px 30px;margin-bottom:28px}
+.rating .big{font-family:var(--display);font-size:4rem;line-height:1}
+.rating .stars-lg{font-size:2rem;letter-spacing:4px;color:var(--marigold);line-height:1}
+.rating .meta{font-size:.95rem;color:#cfe3d9;margin-top:6px}
+.rating .badges{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.rating .badges span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:600}
+@media (max-width:700px){.rating .badges{margin-left:0}}
+.share-wrap{position:relative}
+.share-btn{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.share-btn:hover{background:rgba(255,255,255,.1)}
+.nav-actions{display:flex;gap:10px;align-items:center}
+.share-menu{position:absolute;right:0;top:calc(100% + 10px);background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:10px;min-width:230px;display:none;flex-direction:column;gap:4px;z-index:20}
+.share-menu.open{display:flex}
+.share-menu a,.share-menu button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;text-decoration:none;font:600 .95rem var(--body);color:var(--ink);background:none;border:0;cursor:pointer;text-align:left;width:100%}
+.share-menu a:hover,.share-menu button:hover{background:var(--leaf)}
+.share-menu .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.8rem;font-weight:800;flex:none}
+.share-menu .url{font-size:.78rem;color:var(--muted);padding:6px 12px 2px;word-break:break-all}
+#to-top{position:fixed;right:14px;bottom:14px;width:42px;height:42px;border-radius:50%;border:0;background:var(--marigold);color:var(--green-deep);box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;z-index:30;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s,transform .25s,visibility .25s}
+#to-top.show{opacity:1;visibility:visible;transform:none}
+#to-top:hover{background:#ffbb33}
+@media (prefers-reduced-motion:reduce){#to-top{transition:none}}
+section,.place,.pkg{scroll-margin-top:90px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.search{position:relative;display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:999px;padding:6px 8px 6px 18px;max-width:520px;margin:0 0 24px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.search svg{color:var(--green);flex:none}
+.search input{border:0;background:transparent;padding:10px 4px;font-size:1rem;flex:1;min-width:0}
+.search input:focus{outline:none}
+.search:focus-within{box-shadow:0 0 0 3px var(--marigold),0 8px 24px rgba(0,0,0,.2)}
+.q-results{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#fff;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.25);list-style:none;margin:0;padding:6px;z-index:25;max-height:320px;overflow:auto}
+.q-results li a{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.q-results li a:hover,.q-results li a:focus{background:var(--leaf);outline:none}
+.q-results small{color:var(--muted);white-space:nowrap}
+.q-results .none{padding:10px 12px;color:var(--muted);font-size:.92rem}
+.state-link{text-decoration:none}
+.state-link:hover{color:var(--green)}
+.more{margin-top:auto;padding-top:10px;font-weight:700;color:var(--green);text-decoration:none;font-size:.92rem}
+.more:hover{text-decoration:underline}
+#popular{background:#fff;border-top:1px solid var(--line)}
+.cat-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.cat-tabs button{font:600 .92rem var(--body);border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer}
+.cat-tabs button[aria-selected="true"]{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
+.places-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.place{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--paper);text-decoration:none;color:var(--ink)}
+.place:hover{border-color:var(--green)}
+.place .st{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.place h3{font-size:1.25rem;color:var(--green-deep)}
+.place p{margin:0;font-size:.9rem;color:var(--muted)}
+.culture-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.cult{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.cult h3{font-size:1.5rem;color:var(--green-deep)}
+.cult dl{margin:0;display:grid;gap:10px}
+.cult dt{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--marigold-deep)}
+.cult dd{margin:2px 0 0;font-size:.92rem}
+#stays{background:#fff;border-block:1px solid var(--line)}
+.stays{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.stay{padding:20px;border-radius:14px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--marigold)}
+.stay h3{font-size:1.25rem;color:var(--green-deep);margin-bottom:6px}
+.stay p{margin:0;font-size:.9rem;color:var(--muted)}
+.guide{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.g{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.g h3{font-size:1.3rem;color:var(--green-deep);margin-bottom:8px}
+.g p,.g ul{margin:0;font-size:.93rem;color:#33493f}
+.g ul{padding-left:18px}
+.g li{margin:3px 0}
+.g .small{font-size:.82rem;color:var(--muted);margin-bottom:10px}
+.g table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.g th,.g td{padding:8px 0;border-top:1px solid var(--line);text-align:left;font-size:.95rem}
+.g td{text-align:right;font-weight:700}
+.budget{background:var(--leaf);border-color:transparent}
+#experiences{background:#fff;border-top:1px solid var(--line)}
+.exp-cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.exp-cols h3{font-size:1.5rem;color:var(--green-deep);margin-bottom:12px}
+.exp{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.exp li{display:flex;flex-direction:column;padding:14px 16px;border-radius:12px;background:var(--paper);border-left:4px solid var(--green)}
+.exp b{font-size:1rem}
+.exp span{font-size:.9rem;color:var(--muted)}
+/* State page */
+.sp-hero{position:relative;color:#fff;background:var(--green-deep)}
+.sp-hero img{width:100%;height:340px;object-fit:cover;display:block;opacity:.55}
+.sp-hero .in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 34px;max-width:1140px;margin:0 auto}
+.sp-hero h1{font-size:clamp(2.4rem,6vw,4rem)}
+.sp-hero p{max-width:60ch;color:#e4efe9;margin:8px 0 0;font-size:1.05rem}
+.back{display:inline-flex;gap:6px;align-items:center;color:#fff;text-decoration:none;font-weight:700;margin-bottom:auto;margin-top:20px;background:rgba(0,0,0,.3);padding:8px 14px;border-radius:999px;align-self:flex-start}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:-30px;position:relative}
+.fact{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 8px 20px rgba(13,59,50,.08)}
+.fact .label{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.fact .v{font-size:.95rem;margin-top:4px}
+.sp-sec{padding:44px 0 0}
+.sp-sec h2{font-size:2rem;color:var(--green-deep);margin-bottom:18px}
+.place.hl{border-color:var(--marigold);box-shadow:0 0 0 3px var(--marigold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.sp-cta{margin:48px 0 72px;background:var(--green-deep);color:#fff;border-radius:18px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.sp-cta h2{color:#fff;font-size:1.7rem}
+@media (max-width:1000px){.stays{grid-template-columns:repeat(3,1fr)}.guide,.culture-grid{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.stays,.guide,.culture-grid,.exp-cols,.two,.facts{grid-template-columns:1fr}.sp-hero img{height:300px}}
+footer{background:#082a23;color:#9dbcae;font-size:.88rem;padding:28px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;padding-top:36px}
+  .scene{max-width:520px;margin:0 auto}
+  .hero-stats{padding-bottom:10px}
+  .states{grid-template-columns:1fr}
+  .why{grid-template-columns:1fr 1fr}
+  .enq{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .nav ul{display:none}
+  .why{grid-template-columns:1fr}
+  form{grid-template-columns:1fr;padding:20px}
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top" aria-label="Vacation Navigators home">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <circle cx="17" cy="17" r="15.5" fill="none" stroke="#f0a81c" stroke-width="2"/>
+        <path d="M17 5 L20.5 17 L17 29 L13.5 17 Z" fill="#f0a81c"/>
+        <path d="M17 5 L20.5 17 L13.5 17 Z" fill="#fff"/>
+      </svg>
+      <b>Vacation Navigators</b>
+    </a>
+    <ul>
+      <li><a href="#destinations">States</a></li>
+      <li><a href="#popular">Destinations</a></li>
+      <li><a href="#packages">Packages</a></li>
+      <li><a href="#guide">Travel guide</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#enquire">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="share-wrap">
+        <button class="btn small share-btn" type="button" id="share-btn" aria-expanded="false" aria-controls="share-menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          Share
+        </button>
+        <div class="share-menu" id="share-menu">
+          <a id="sh-wa" href="#"><span class="dot" style="background:#25d366">W</span>Share on WhatsApp</a>
+          <a id="sh-fb" href="#"><span class="dot" style="background:#1877f2">f</span>Share on Facebook</a>
+          <a id="sh-mail" href="#"><span class="dot" style="background:#1d6b55">@</span>Send by email</a>
+          <button type="button" id="sh-copy"><span class="dot" style="background:#f0a81c;color:#0d3b32">⧉</span>Copy link</button>
+          <div class="url" id="sh-url"></div>
+        </div>
+      </div>
+      <a class="btn small" href="#enquire">Plan my trip</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+<div id="home">
+<div class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="kicker">Kerala · Karnataka · Tamil Nadu</div>
+      <h1>Discover the beauty of <em>South India</em></h1>
+      <p>Houseboats in Alleppey, tea hills in Munnar, coffee estates in Coorg, the ruins of Hampi and the temples of Madurai. We plan the route, book the stays and send a car and driver who knows the roads.</p>
+      <form class="search" id="search" role="search" autocomplete="off">
+        <label for="q" class="sr">Search destinations</label>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search a place, e.g. Munnar, Hampi, Ooty" aria-controls="q-results">
+        <ul id="q-results" class="q-results" role="listbox" hidden></ul>
+      </form>
+      <div class="hero-actions">
+        <a class="btn" href="#packages">See tour packages</a>
+        <a class="btn ghost" href="#enquire">Ask for a custom plan</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>Since 2018</strong>based in Kochi</div>
+        <div><strong>12+</strong>ready packages</div>
+        <div><strong>24×7</strong>open all hours</div>
+      </div>
+    </div>
+    <img class="scene" src="images/south-india.jpg" width="1200" height="675" alt="Kerala houseboat on the backwaters, Mysore Palace in Karnataka, and a temple tower in Tamil Nadu">
+  </div>
+</div>
+
+<section id="destinations">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Three states, three different holidays</h2>
+        <p>Pick one state or combine them. Many of our guests do Mysore, Ooty and Munnar in a single trip.</p>
+      </div>
+    </div>
+    <div class="states">
+      <article class="state">
+        <img class="art" src="images/kerala.jpg" alt="Houseboat on the Kerala backwaters lined with coconut palms" loading="lazy">
+        <div class="txt">
+          <div class="tag">God's Own Country</div>
+          <h3><a class="state-link" href="#kerala">Kerala</a></h3>
+          <p>Backwater houseboats, misty tea gardens, wildlife at Periyar and quiet beaches in the south.</p>
+          <div class="places"><span class="chip">Munnar</span><span class="chip">Alleppey</span><span class="chip">Thekkady</span><span class="chip">Kochi</span><span class="chip">Wayanad</span><span class="chip">Kovalam</span></div>
+          <a class="more" href="#kerala">Explore places, food and travel tips →</a>
+        </div>
+      </article>
+      <article class="state">
+        <img class="art" src="images/karnataka.jpg" alt="Mysore Palace with its red domes and gardens" loading="lazy">
+        <div class="txt">
+          <div class="tag">Heritage and coffee hills</div>
+          <h3><a class="state-link" href="#karnataka">Karnataka</a></h3>
+          <p>The Mysore Palace, coffee estates of Coorg and Chikmagalur, the boulder ruins of Hampi and Gokarna's beaches.</p>
+          <div class="places"><span class="chip">Mysore</span><span class="chip">Coorg</span><span class="chip">Hampi</span><span class="chip">Chikmagalur</span><span class="chip">Gokarna</span></div>
+          <a class="more" href="#karnataka">Explore places, food and travel tips →</a>
+        </div>
+      </article>
+      <article class="state">
+        <img class="art" src="images/tamil-nadu.jpg" alt="Tall carved temple tower in Tamil Nadu at sunset" loading="lazy">
+        <div class="txt">
+          <div class="tag">Temples, hills and coast</div>
+          <h3><a class="state-link" href="#tamil-nadu">Tamil Nadu</a></h3>
+          <p>The Nilgiri hill stations, the great temples of Madurai and Thanjavur, and sunrise at Kanyakumari.</p>
+          <div class="places"><span class="chip">Ooty</span><span class="chip">Kodaikanal</span><span class="chip">Madurai</span><span class="chip">Rameswaram</span><span class="chip">Kanyakumari</span><span class="chip">Pondicherry</span></div>
+          <a class="more" href="#tamil-nadu">Explore places, food and travel tips →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="popular">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Popular destinations</h2>
+        <p>Pick the kind of place you love. Tap a place to see more about it.</p>
+      </div>
+    </div>
+    <div class="cat-tabs" role="tablist" aria-label="Destination type" id="cat-tabs"></div>
+    <div class="places-grid" id="cat-places"></div>
+  </div>
+</section>
+
+<section id="packages">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Tour packages</h2>
+        <p>Every package includes hotel stays, breakfast, a private car with driver, and all tolls and parking. Dates and hotels can be changed to suit you.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter packages by state">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="Kerala" aria-pressed="false">Kerala</button>
+        <button type="button" data-f="Karnataka" aria-pressed="false">Karnataka</button>
+        <button type="button" data-f="Tamil Nadu" aria-pressed="false">Tamil Nadu</button>
+        <button type="button" data-f="Multi-state" aria-pressed="false">Combo</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note">Prices are per person, based on two people sharing, and are sample figures to be updated. Final price depends on travel dates, hotel category and group size.</p>
+  </div>
+</section>
+
+<section id="culture">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Food and culture</h2>
+        <p>Each state has its own food, festivals and art. Here is what to try, see and buy.</p>
+      </div>
+    </div>
+    <div class="culture-grid" id="culture-grid"></div>
+  </div>
+</section>
+
+<section id="stays">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Stays we book</h2>
+        <p>Tell us your budget and style. We match the stay to it, and you see the hotel name before you pay.</p>
+      </div>
+    </div>
+    <div class="stays">
+      <div class="stay"><h3>Hotels</h3><p>Clean, central 3 and 4 star hotels in cities like Kochi, Mysore and Madurai.</p></div>
+      <div class="stay"><h3>Resorts</h3><p>Hill and jungle resorts in Munnar, Coorg, Wayanad and Ooty with views and pools.</p></div>
+      <div class="stay"><h3>Homestays</h3><p>Family-run stays on coffee and spice estates, with home-cooked local food.</p></div>
+      <div class="stay"><h3>Houseboats</h3><p>Private 1 to 4 bedroom houseboats in Alleppey and Kumarakom, with a cook on board.</p></div>
+      <div class="stay"><h3>Budget stays</h3><p>Simple, safe rooms for students, groups and backpackers who want to save.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="guide">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Travel guide</h2>
+        <p>The basics to plan a South India trip. Ask us for advice for your exact dates.</p>
+      </div>
+    </div>
+    <div class="guide">
+      <div class="g"><h3>How to reach</h3><p>Fly into Kochi, Thiruvananthapuram, Bengaluru, Mangaluru, Chennai, Coimbatore or Madurai. All are also on main train lines. We pick you up from the airport or station.</p></div>
+      <div class="g"><h3>Best time to visit</h3><p>October to March is best for most places. April to June suits hill stations like Ooty, Munnar and Kodaikanal. June to September is monsoon: green, quiet and cheaper.</p></div>
+      <div class="g"><h3>Getting around</h3><p>A private car with driver is the easiest way, and it is included in our packages. Add a houseboat in Alleppey or the Nilgiri toy train in Ooty for something special.</p></div>
+      <div class="g"><h3>Weather</h3><p>The plains and coast are warm all year, about 24 to 34°C. Hill stations are cool, about 10 to 25°C, and can be cold at night from December to February.</p></div>
+      <div class="g"><h3>Travel tips</h3><ul><li>Wear cotton clothes and carry a light jacket for the hills.</li><li>At temples, dress modestly and remove shoes. Some temples have dress codes.</li><li>Book houseboats early for December and January.</li><li>UPI works almost everywhere. Keep some cash for small shops.</li></ul></div>
+      <div class="g budget"><h3>Estimated budget</h3><p class="small">Per person per day, with stay, food and car. Rough guide only.</p>
+        <table><tbody>
+          <tr><th scope="row">Budget</th><td>₹2,500 – ₹4,000</td></tr>
+          <tr><th scope="row">Comfort</th><td>₹5,000 – ₹8,000</td></tr>
+          <tr><th scope="row">Luxury</th><td>₹12,000 and up</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experiences">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Experiences to add to your trip</h2>
+        <p>Ask us to include any of these in your package.</p>
+      </div>
+    </div>
+    <div class="exp-cols">
+      <div>
+        <h3>Adventure</h3>
+        <ul class="exp">
+          <li><b>Trekking</b><span>Chembra Peak in Wayanad, Mullayanagiri in Chikmagalur, Kolukkumalai in Munnar</span></li>
+          <li><b>River rafting</b><span>White water at Barapole and Dubare in Coorg</span></li>
+          <li><b>Bamboo rafting</b><span>Through Periyar Tiger Reserve, Thekkady</span></li>
+          <li><b>Kayaking</b><span>Narrow village canals of Alleppey</span></li>
+          <li><b>Jungle safari</b><span>Bandipur, Nagarhole and Mudumalai</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Local life</h3>
+        <ul class="exp">
+          <li><b>Kathakali show</b><span>Classical dance-drama in Kochi or Thekkady</span></li>
+          <li><b>Plantation walks</b><span>Tea in Munnar, spices in Thekkady, coffee in Coorg</span></li>
+          <li><b>Nilgiri toy train</b><span>Mettupalayam to Ooty, a UNESCO heritage railway</span></li>
+          <li><b>Village cruise</b><span>Country boat ride, toddy shop food and coir making in Kumarakom</span></li>
+          <li><b>Temple festivals</b><span>Time your trip with Onam, Mysuru Dasara or Pongal</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="head"><div><h2>Why travel with us</h2></div></div>
+    <div class="why">
+      <div><span class="n">01</span><h3>Local experts</h3><p>We live and work in South India, so we know which roads, hotels and houseboats are worth your money.</p></div>
+      <div><span class="n">02</span><h3>Your plan, your pace</h3><p>Every package can be changed. Add a day, swap a hotel or skip a place you have already seen.</p></div>
+      <div><span class="n">03</span><h3>Clear pricing</h3><p>One price with hotels, car, driver, tolls and parking listed upfront. No surprise bills at the end.</p></div>
+      <div><span class="n">04</span><h3>Help on the road</h3><p>Call or WhatsApp us any time during your trip and a real person will pick up.</p></div>
+    </div>
+    <div class="services" aria-label="Other services">
+      <span>Hotel booking</span><span>Flight tickets</span><span>Train tickets</span><span>Bus tickets</span><span>Honeymoon packages</span><span>Custom group tours</span>
+    </div>
+  </div>
+</section>
+
+<section id="reviews">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Customer reviews</h2>
+        <p>Travelled with us? We'd love to hear how your trip went.</p>
+      </div>
+    </div>
+    <div class="rating">
+      <div class="big">5.0</div>
+      <div>
+        <div class="stars-lg" role="img" aria-label="Rated 5 out of 5 stars">★★★★★</div>
+        <div class="meta">Average of 13 customer ratings on Justdial</div>
+      </div>
+      <div class="badges"><span>Since 2018</span><span>Open 24 hours</span></div>
+    </div>
+    <div class="rv-grid">
+      <div class="rv-intro">
+        <h3>Share your experience</h3>
+        <p>Your review helps other families plan their holiday with confidence.</p>
+        <ol>
+          <li>Fill in the form with your name, trip and rating.</li>
+          <li>Tap the button to send it to us on WhatsApp.</li>
+          <li>We'll show selected reviews here on our website.</li>
+        </ol>
+      </div>
+      <form id="rv-form" novalidate>
+        <div class="field"><label for="rv-name">Your name</label><input id="rv-name" autocomplete="name" placeholder="e.g. Priya, Pune"></div>
+        <div class="field"><label for="rv-trip">Trip you took</label><input id="rv-trip" placeholder="e.g. Munnar and Alleppey, Dec 2025"></div>
+        <div class="field full">
+          <span style="font-weight:600;font-size:.88rem" id="rv-stars-label">Your rating</span>
+          <div class="star-pick" role="radiogroup" aria-labelledby="rv-stars-label">
+            <input type="radio" name="rv-star" id="rv-s5" value="5" checked><label for="rv-s5" title="5 stars">★</label>
+            <input type="radio" name="rv-star" id="rv-s4" value="4"><label for="rv-s4" title="4 stars">★</label>
+            <input type="radio" name="rv-star" id="rv-s3" value="3"><label for="rv-s3" title="3 stars">★</label>
+            <input type="radio" name="rv-star" id="rv-s2" value="2"><label for="rv-s2" title="2 stars">★</label>
+            <input type="radio" name="rv-star" id="rv-s1" value="1"><label for="rv-s1" title="1 star">★</label>
+          </div>
+        </div>
+        <div class="field full"><label for="rv-text">Your review</label><textarea id="rv-text" placeholder="What did you enjoy most? How were the hotels, car and driver?"></textarea></div>
+        <div class="form-actions"><button class="btn" type="submit">Send my review</button><span id="rv-err" style="color:#b3261e;font-size:.9rem" role="alert"></span></div>
+        <div id="rv-result" aria-live="polite">
+          <strong>Thank you!</strong> Tap below to send your review to us on WhatsApp.
+          <pre id="rv-msg"></pre>
+          <a class="btn" id="rv-wa" href="#">Open WhatsApp</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="enquire">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Plan your trip with us</h2>
+        <p>Tell us a little about your trip. We'll reply on WhatsApp with a day-by-day plan and price, usually within a few hours.</p>
+      </div>
+    </div>
+    <div class="enq">
+      <form id="form" novalidate>
+        <div class="field"><label for="f-name">Your name</label><input id="f-name" required autocomplete="name" placeholder="e.g. Anil Kumar"></div>
+        <div class="field"><label for="f-phone">Phone / WhatsApp</label><input id="f-phone" type="tel" required autocomplete="tel" placeholder="+91"></div>
+        <div class="field full"><label for="f-pkg">Package</label><select id="f-pkg"></select></div>
+        <div class="field"><label for="f-date">Travel date</label><input id="f-date" type="date"></div>
+        <div class="field"><label for="f-people">Number of travellers</label><input id="f-people" type="number" min="1" value="2"></div>
+        <div class="field full"><label for="f-msg">Anything else?</label><textarea id="f-msg" placeholder="Hotel budget, kids travelling, places you want to add..."></textarea></div>
+        <div class="form-actions"><button class="btn" type="submit">Send enquiry on WhatsApp</button><span id="err" style="color:#b3261e;font-size:.9rem" role="alert"></span></div>
+        <div id="result" aria-live="polite">
+          <strong>Your enquiry is ready.</strong> Tap the button below to open WhatsApp with this message, then press send.
+          <pre id="msg-text"></pre>
+          <div class="row"><a class="btn" id="wa-link" href="#">Open WhatsApp</a><button class="btn" type="button" id="copy">Copy message</button></div>
+        </div>
+      </form>
+      <div class="contact">
+        <div class="card"><div class="label">Call or WhatsApp</div><div class="val" id="phone-show">+91 98954 XXXXX</div><div class="sub">Open 24 hours, all days</div></div>
+        <div class="card"><div class="label">Visit our office</div><div class="val">Elamkulam Building, 1st Floor</div><div class="sub">Near Railway Station, Kureekad, Ernakulam, Kerala 682305</div></div>
+        <div class="card"><div class="label">We cover</div><div class="val">Kerala · Karnataka · Tamil Nadu</div><div class="sub">Pickup from Kochi, Trivandrum, Bengaluru, Mangaluru, Chennai or Coimbatore</div></div>
+        <div class="card"><div class="label">Best time to visit</div><div class="val">October to March</div><div class="sub">Monsoon trips (June to September) are greener and cheaper</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+<div id="state-page" hidden></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Vacation Navigators · Kureekad, Ernakulam, Kerala · Since 2018</span>
+    <span><a href="#packages">Packages</a> · <a href="#enquire">Contact</a></span>
+  </div>
+</footer>
+
+<button id="to-top" type="button" aria-label="Back to top">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+/* Put the full WhatsApp number here, with country code and no spaces or "+". Example: "919895412345" */
+const WHATSAPP_NUMBER = "";
+
+const PACKAGES = [
+  {s:"Kerala", t:"Munnar, Thekkady and Alleppey", d:"5N / 6D", r:"Kochi → Munnar → Thekkady → Alleppey → Kochi", h:["Tea gardens and Eravikulam National Park","Spice plantation and Periyar lake boating","One night on a private houseboat"], p:18500, pop:true, img:"images/munnar.jpg"},
+  {s:"Kerala", t:"Kerala Grand Tour", d:"7N / 8D", r:"Kochi → Munnar → Thekkady → Kumarakom → Kovalam → Trivandrum", h:["Fort Kochi and Kathakali show","Houseboat cruise at Kumarakom","Beach days at Kovalam"], p:27900},
+  {s:"Kerala", t:"Alleppey Houseboat Escape", d:"1N / 2D", r:"Kochi → Alleppey → Kochi", h:["Private houseboat with cook","All meals on board","Village and paddy field views"], p:7500},
+  {s:"Kerala", t:"Wayanad Hills", d:"2N / 3D", r:"Kozhikode → Wayanad → Kozhikode", h:["Edakkal Caves and Banasura Dam","Chembra Peak trek (optional)","Jungle resort stay"], p:9900},
+  {s:"Karnataka", t:"Coorg and Mysore", d:"3N / 4D", r:"Bengaluru → Mysore → Coorg → Bengaluru", h:["Mysore Palace and Chamundi Hills","Coffee estate walk in Coorg","Abbey Falls and Dubare elephant camp"], p:12900, pop:true, img:"images/mysuru.jpg"},
+  {s:"Karnataka", t:"Hampi Heritage Trail", d:"2N / 3D", r:"Hospet → Hampi → Hospet", h:["Virupaksha and Vittala temples","Coracle ride on the Tungabhadra","Sunset at Matanga Hill"], p:8900},
+  {s:"Karnataka", t:"Chikmagalur Coffee Trails", d:"2N / 3D", r:"Bengaluru → Chikmagalur → Bengaluru", h:["Mullayanagiri peak","Homestay on a coffee estate","Belur and Halebidu temples"], p:9500, img:"images/coorg.jpg"},
+  {s:"Karnataka", t:"Gokarna and Murudeshwar Beaches", d:"3N / 4D", r:"Mangaluru → Murudeshwar → Gokarna → Mangaluru", h:["Om Beach and Kudle Beach","Murudeshwar Shiva statue","Sunset boat ride"], p:11500},
+  {s:"Tamil Nadu", t:"Ooty and Kodaikanal", d:"4N / 5D", r:"Coimbatore → Ooty → Kodaikanal → Madurai", h:["Nilgiri toy train ride","Botanical gardens and Doddabetta","Kodaikanal lake and Pillar Rocks"], p:15900, pop:true},
+  {s:"Tamil Nadu", t:"Temple Trail of the South", d:"4N / 5D", r:"Madurai → Rameswaram → Kanyakumari → Trivandrum", h:["Meenakshi Amman Temple","Ramanathaswamy Temple and Dhanushkodi","Sunrise at Kanyakumari"], p:14500},
+  {s:"Tamil Nadu", t:"Mahabalipuram and Pondicherry", d:"3N / 4D", r:"Chennai → Mahabalipuram → Pondicherry → Chennai", h:["Shore Temple and Five Rathas","French Quarter walks","Auroville visit"], p:11900},
+  {s:"Multi-state", t:"South India Discovery", d:"9N / 10D", r:"Bengaluru → Mysore → Ooty → Munnar → Thekkady → Alleppey → Kochi", h:["Palaces, hill stations and backwaters in one trip","Toy train in Ooty, houseboat in Alleppey","Covers all three states"], p:34900, pop:true}
+];
+
+const grid = document.getElementById("grid");
+const sel = document.getElementById("f-pkg");
+const fmt = n => "₹" + n.toLocaleString("en-IN");
+
+function card(p){
+  const el = document.createElement("article");
+  el.className = "pkg";
+  el.dataset.s = p.s;
+  if (p.img) el.classList.add("has-img");
+  el.innerHTML = (p.img ? '<img class="thumb" src="' + p.img + '" alt="' + p.t + '" loading="lazy">' : '') + (p.pop ? '<span class="popular">Popular</span>' : '') +
+    '<div class="top"><span class="st">' + (p.s === "Multi-state" ? "Kerala · Karnataka · TN" : p.s) + '</span><span class="dur">' + p.d + '</span></div>' +
+    '<h3>' + p.t + '</h3><p class="route">' + p.r + '</p>' +
+    '<ul>' + p.h.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+    '<div class="bottom"><div class="price"><small>from, per person</small><b>' + fmt(p.p) + '</b></div>' +
+    '<a class="btn small" href="#enquire" data-pick="' + p.t + '">Enquire</a></div>';
+  return el;
+}
+PACKAGES.forEach(p => grid.appendChild(card(p)));
+
+sel.innerHTML = '<option value="">Not sure yet, suggest one</option>' +
+  PACKAGES.map(p => '<option>' + p.t + ' (' + p.d + ')</option>').join('');
+
+grid.addEventListener("click", e => {
+  const a = e.target.closest("[data-pick]");
+  if(!a) return;
+  const opt = [...sel.options].find(o => o.text.startsWith(a.dataset.pick));
+  if(opt) sel.value = opt.value || opt.text;
+});
+
+document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const f = b.dataset.f;
+  grid.querySelectorAll(".pkg").forEach(c => c.hidden = !(f === "all" || c.dataset.s === f));
+}));
+
+if (WHATSAPP_NUMBER) {
+  document.getElementById("phone-show").textContent = "+" + WHATSAPP_NUMBER.replace(/^(\d{2})(\d{5})(\d+)$/, "$1 $2 $3");
+}
+
+const form = document.getElementById("form");
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const err = document.getElementById("err");
+  if(!v("f-name") || !v("f-phone")) { err.textContent = "Please enter your name and phone number."; return; }
+  err.textContent = "";
+  const lines = [
+    "Hello Vacation Navigators,",
+    "I'd like to plan a trip.",
+    "Name: " + v("f-name"),
+    "Phone: " + v("f-phone"),
+    "Package: " + (v("f-pkg") || "Not sure yet, please suggest"),
+    "Travel date: " + (v("f-date") || "Flexible"),
+    "Travellers: " + (v("f-people") || "2")
+  ];
+  if (v("f-msg")) lines.push("Notes: " + v("f-msg"));
+  const text = lines.join("\n");
+  document.getElementById("msg-text").textContent = text;
+  const link = document.getElementById("wa-link");
+  link.href = "https://wa.me/" + (WHATSAPP_NUMBER || "") + "?text=" + encodeURIComponent(text);
+  document.getElementById("result").classList.add("show");
+});
+
+document.getElementById("rv-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const err = document.getElementById("rv-err");
+  if(!v("rv-name") || !v("rv-text")) { err.textContent = "Please enter your name and a few words about your trip."; return; }
+  err.textContent = "";
+  const stars = document.querySelector('input[name="rv-star"]:checked').value;
+  const text = ["Review for Vacation Navigators", "Name: " + v("rv-name"), "Trip: " + (v("rv-trip") || "Not mentioned"), "Rating: " + "★".repeat(stars) + " (" + stars + "/5)", "Review: " + v("rv-text")].join("\n");
+  document.getElementById("rv-msg").textContent = text;
+  document.getElementById("rv-wa").href = "https://wa.me/" + (WHATSAPP_NUMBER || "") + "?text=" + encodeURIComponent(text);
+  document.getElementById("rv-result").classList.add("show");
+});
+
+/* Website link that the Share button sends */
+const SITE_URL = "https://claude.ai/artifact/X8648gy5FjZN7AqrzgGmXm";
+const SHARE_TEXT = "Check out Vacation Navigators: tour packages for Kerala, Karnataka and Tamil Nadu";
+(function(){
+  const btn = document.getElementById("share-btn"), menu = document.getElementById("share-menu");
+  const u = encodeURIComponent(SITE_URL), t = encodeURIComponent(SHARE_TEXT);
+  document.getElementById("sh-wa").href = "https://wa.me/?text=" + t + "%20" + u;
+  document.getElementById("sh-fb").href = "https://www.facebook.com/sharer/sharer.php?u=" + u;
+  document.getElementById("sh-mail").href = "mailto:?subject=" + encodeURIComponent("Vacation Navigators") + "&body=" + t + "%0A" + u;
+  document.getElementById("sh-url").textContent = SITE_URL;
+  const close = () => { menu.classList.remove("open"); btn.setAttribute("aria-expanded","false"); };
+  btn.addEventListener("click", e => { e.stopPropagation(); const o = menu.classList.toggle("open"); btn.setAttribute("aria-expanded", o); });
+  document.addEventListener("click", e => { if(!menu.contains(e.target)) close(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape") close(); });
+  document.getElementById("sh-copy").addEventListener("click", async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(SITE_URL); b.lastChild.textContent = "Link copied"; }
+    catch { b.lastChild.textContent = "Copy the link below"; }
+  });
+})();
+
+(function(){
+  const b = document.getElementById("to-top");
+  /* On wide screens the arrow sits beside the content, so it can stay visible.
+     On narrower screens it appears only while scrolling up, and hides after 2 seconds,
+     so it never sits on top of packages or the contact form. */
+  const wide = window.matchMedia("(min-width: 1240px)");
+  let lastY = window.scrollY, timer;
+  const update = () => {
+    const y = window.scrollY;
+    if (y <= 400) { b.classList.remove("show"); }
+    else if (wide.matches) { b.classList.add("show"); }
+    else {
+      if (y < lastY - 4) {
+        b.classList.add("show");
+        clearTimeout(timer);
+        timer = setTimeout(() => { if (!b.matches(":hover, :focus-visible")) b.classList.remove("show"); }, 2000);
+      } else if (y > lastY + 4) { b.classList.remove("show"); }
+    }
+    lastY = y;
+  };
+  window.addEventListener("scroll", update, {passive:true});
+  update();
+  b.addEventListener("click", () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({top:0, behavior: reduce ? "auto" : "smooth"});
+  });
+})();
+
+/* ===== Destination data ===== */
+const STATES = {
+  "kerala": {
+    name:"Kerala", tag:"God's Own Country", img:"images/kerala.jpg",
+    intro:"A green strip between the Western Ghats and the Arabian Sea: backwaters, tea hills, spice gardens, wildlife and long beaches.",
+    facts:{"Capital":"Thiruvananthapuram","Language":"Malayalam","Airports":"Kochi, Thiruvananthapuram, Kozhikode, Kannur","Best time":"October to March"},
+    places:[
+      ["Munnar","Hill station","Tea estates, Eravikulam National Park and Mattupetty Dam."],
+      ["Alleppey","Backwaters","Houseboat cruises on Vembanad Lake and village canals."],
+      ["Thekkady","Wildlife","Periyar Tiger Reserve, boat rides and spice plantations."],
+      ["Kochi","Historical","Fort Kochi, Chinese fishing nets, Jew Town and Mattancherry Palace."],
+      ["Kumarakom","Backwaters","Lakeside resorts and a bird sanctuary."],
+      ["Wayanad","Hill station","Edakkal Caves, Banasura Sagar Dam and Chembra Peak."],
+      ["Varkala","Beach","Red cliffs above a long sandy beach."],
+      ["Kovalam","Beach","Crescent beaches and a lighthouse near Thiruvananthapuram."],
+      ["Athirappilly","Waterfall","Kerala's largest waterfall, close to Kochi."],
+      ["Guruvayur","Temple","One of Kerala's most visited Krishna temples."],
+      ["Vagamon","Hill station","Pine forests, meadows and paragliding."]
+    ],
+    food:"Appam with stew, Kerala sadya on a banana leaf, karimeen pollichathu (pearl spot fish), puttu with kadala curry, Malabar biryani.",
+    festivals:"Onam (August to September), Thrissur Pooram (April to May), Vishu, and the Nehru Trophy Boat Race in August.",
+    arts:"Kathakali, Mohiniyattam, Theyyam and the martial art Kalaripayattu.",
+    shop:"Spices, Munnar tea, Kasavu sarees, coir products, banana chips.",
+    reach:"Fly to Kochi or Thiruvananthapuram. Ernakulam and Thiruvananthapuram are the main railway stations. Good roads from Bengaluru, Coimbatore and Mangaluru.",
+    weather:"Coast 23 to 33°C all year. Munnar 10 to 25°C. Heavy rain June to August."
+  },
+  "karnataka": {
+    name:"Karnataka", tag:"One state, many worlds", img:"images/karnataka.jpg",
+    intro:"Royal palaces, coffee hills, ancient temple ruins and a quiet coastline, all within a day's drive of Bengaluru.",
+    facts:{"Capital":"Bengaluru","Language":"Kannada","Airports":"Bengaluru, Mangaluru, Mysuru, Hubballi","Best time":"October to March"},
+    places:[
+      ["Mysuru","Historical","Mysore Palace, Chamundi Hills and Brindavan Gardens."],
+      ["Coorg","Hill station","Coffee estates, misty hills and Dubare elephant camp."],
+      ["Hampi","Historical","UNESCO-listed ruins of the Vijayanagara empire among giant boulders."],
+      ["Chikmagalur","Hill station","Coffee country and Mullayanagiri, the state's highest peak."],
+      ["Gokarna","Beach","Om Beach, Kudle Beach and a temple town."],
+      ["Murudeshwar","Temple","A giant Shiva statue on the sea shore."],
+      ["Jog Falls","Waterfall","One of India's highest plunge waterfalls."],
+      ["Abbey Falls","Waterfall","A waterfall inside coffee plantations in Coorg."],
+      ["Bandipur and Nagarhole","Wildlife","Tiger and elephant reserves with jeep safaris."],
+      ["Belur and Halebidu","Temple","Finely carved Hoysala temples."],
+      ["Badami","Historical","Rock-cut cave temples near Aihole and Pattadakal."]
+    ],
+    food:"Mysore masala dosa, bisi bele bath, Mysore pak, Coorg pandi curry, Udupi meals, Mangalorean fish curry.",
+    festivals:"Mysuru Dasara (September to October), Hampi Utsav, Ugadi, and Kambala buffalo races on the coast.",
+    arts:"Yakshagana theatre, Mysore paintings, Channapatna toys and Bidriware metal craft.",
+    shop:"Mysore silk sarees, sandalwood items, Channapatna wooden toys, Coorg coffee.",
+    reach:"Fly to Bengaluru or Mangaluru. Trains run to Mysuru and to Hospet for Hampi. Coorg is about 5 hours by road from Bengaluru.",
+    weather:"Bengaluru and Mysuru 15 to 33°C. Hampi is very hot from April to May. Coorg is cool and rainy in the monsoon."
+  },
+  "tamil-nadu": {
+    name:"Tamil Nadu", tag:"Land of temples", img:"images/tamil-nadu.jpg",
+    intro:"Towering temple gateways, the cool Nilgiri hills, a long coastline and some of India's oldest living traditions.",
+    facts:{"Capital":"Chennai","Language":"Tamil","Airports":"Chennai, Coimbatore, Madurai, Tiruchirappalli","Best time":"October to March; hills April to June"},
+    places:[
+      ["Ooty","Hill station","Botanical gardens, Ooty Lake and the Nilgiri toy train."],
+      ["Kodaikanal","Hill station","A star-shaped lake, Pillar Rocks and pine forests."],
+      ["Coonoor","Hill station","Tea gardens and viewpoints like Dolphin's Nose."],
+      ["Madurai","Temple","The Meenakshi Amman Temple and its colourful towers."],
+      ["Rameswaram","Temple","Ramanathaswamy Temple, Pamban Bridge and Dhanushkodi."],
+      ["Thanjavur","Historical","The UNESCO-listed Brihadeeswarar Temple."],
+      ["Mahabalipuram","Historical","The Shore Temple and Five Rathas, by the sea."],
+      ["Kanyakumari","Beach","India's southern tip, with sunrise over three seas."],
+      ["Courtallam","Waterfall","A group of waterfalls, best in the monsoon."],
+      ["Hogenakkal","Waterfall","Waterfalls on the Kaveri with coracle rides."],
+      ["Mudumalai","Wildlife","A tiger reserve on the way to Ooty."]
+    ],
+    food:"Idli and dosa with sambar, Chettinad chicken, Pongal, kothu parotta, Madurai jigarthanda, filter coffee.",
+    festivals:"Pongal (January), Madurai Chithirai festival (April to May), Karthigai Deepam (November to December).",
+    arts:"Bharatanatyam, Carnatic music, Tanjore paintings and bronze sculpture.",
+    shop:"Kanchipuram silk sarees, Tanjore paintings, bronze idols, Nilgiri tea.",
+    reach:"Fly to Chennai, Coimbatore or Madurai. For Ooty, drive or take the toy train from Mettupalayam near Coimbatore.",
+    weather:"Chennai and Madurai 24 to 38°C. Ooty and Kodaikanal 5 to 25°C. Coastal rain October to December."
+  }
+};
+const CATS = [["Hill station","Hill stations"],["Beach","Beaches"],["Waterfall","Waterfalls"],["Historical","Historical places"],["Temple","Temples"],["Wildlife","Wildlife"],["Backwaters","Backwaters"]];
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ALL_PLACES = Object.entries(STATES).flatMap(([k,st]) => st.places.map(([n,t,d]) => ({n,t,d,k,state:st.name})));
+let pendingPlace = null;
+/* Photos for place cards; add more here as new photos arrive */
+const PLACE_IMG = {"munnar":"images/munnar.jpg","mysuru":"images/mysuru.jpg","coorg":"images/coorg.jpg"};
+const placeCard = p => '<a class="place' + (PLACE_IMG[slug(p.n)] ? ' has-img' : '') + '" href="#' + p.k + '" data-place="' + slug(p.n) + '">' + (PLACE_IMG[slug(p.n)] ? '<img class="thumb" src="' + PLACE_IMG[slug(p.n)] + '" alt="' + esc(p.n) + '" loading="lazy">' : '') + '<span class="st">' + esc(p.state) + ' · ' + esc(p.t) + '</span><h3>' + esc(p.n) + '</h3><p>' + esc(p.d) + '</p></a>';
+
+/* Popular destinations tabs */
+(function(){
+  const tabs = document.getElementById("cat-tabs"), out = document.getElementById("cat-places");
+  tabs.innerHTML = CATS.map(([v,l],i) => '<button type="button" role="tab" aria-selected="' + (i===0) + '" data-c="' + v + '">' + l + '</button>').join("");
+  const show = c => { out.innerHTML = ALL_PLACES.filter(p => p.t === c).map(placeCard).join(""); };
+  tabs.addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return;
+    tabs.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b));
+    show(b.dataset.c);
+  });
+  show(CATS[0][0]);
+})();
+document.addEventListener("click", e => { const a = e.target.closest("[data-place]"); if(a) pendingPlace = a.dataset.place; });
+
+/* Food and culture */
+document.getElementById("culture-grid").innerHTML = Object.entries(STATES).map(([k,st]) =>
+  '<article class="cult"><h3>' + st.name + '</h3><dl>' +
+  '<div><dt>Must-try food</dt><dd>' + esc(st.food) + '</dd></div>' +
+  '<div><dt>Festivals</dt><dd>' + esc(st.festivals) + '</dd></div>' +
+  '<div><dt>Art forms</dt><dd>' + esc(st.arts) + '</dd></div>' +
+  '<div><dt>Shopping</dt><dd>' + esc(st.shop) + '</dd></div></dl>' +
+  '<a class="more" href="#' + k + '">More about ' + st.name + ' →</a></article>').join("");
+
+/* State pages (#kerala, #karnataka, #tamil-nadu) */
+function renderState(k){
+  const st = STATES[k], pk = PACKAGES.filter(p => p.s === st.name || p.s === "Multi-state");
+  return '<div class="sp-hero"><img src="' + st.img + '" alt=""><div class="in">' +
+    '<a class="back" href="#destinations">← All states</a>' +
+    '<div class="kicker">' + esc(st.tag) + '</div><h1>' + st.name + '</h1><p>' + esc(st.intro) + '</p></div></div>' +
+    '<div class="wrap">' +
+    '<div class="facts">' + Object.entries(st.facts).map(([l,v]) => '<div class="fact"><div class="label">' + l + '</div><div class="v">' + esc(v) + '</div></div>').join("") + '</div>' +
+    '<div class="sp-sec"><h2>Places to visit</h2><div class="places-grid">' + ALL_PLACES.filter(p => p.k === k).map(p => placeCard(p).replace('<a class="place"', '<a class="place" id="pl-' + slug(p.n) + '"')).join("") + '</div></div>' +
+    '<div class="sp-sec"><h2>Food and culture</h2><div class="two">' +
+      '<div class="g"><h3>Must-try food</h3><p>' + esc(st.food) + '</p></div>' +
+      '<div class="g"><h3>Festivals</h3><p>' + esc(st.festivals) + '</p></div>' +
+      '<div class="g"><h3>Art forms</h3><p>' + esc(st.arts) + '</p></div>' +
+      '<div class="g"><h3>Shopping</h3><p>' + esc(st.shop) + '</p></div></div></div>' +
+    '<div class="sp-sec"><h2>Travel information</h2><div class="two">' +
+      '<div class="g"><h3>How to reach</h3><p>' + esc(st.reach) + '</p></div>' +
+      '<div class="g"><h3>Weather</h3><p>' + esc(st.weather) + '</p></div></div></div>' +
+    '<div class="sp-sec"><h2>Packages for ' + st.name + '</h2><div class="grid" id="sp-grid"></div></div>' +
+    '<div class="sp-cta"><div><h2>Want a custom ' + st.name + ' trip?</h2><p style="margin:6px 0 0;color:#cfe3d9">Tell us your dates and budget. We reply with a day-by-day plan.</p></div><a class="btn" href="#enquire">Plan my trip</a></div>' +
+    '</div>';
+}
+function route(){
+  const h = location.hash.slice(1), home = document.getElementById("home"), sp = document.getElementById("state-page");
+  if (STATES[h]) {
+    sp.innerHTML = renderState(h);
+    const g = document.getElementById("sp-grid");
+    PACKAGES.filter(p => p.s === STATES[h].name || p.s === "Multi-state").forEach(p => g.appendChild(card(p)));
+    home.hidden = true; sp.hidden = false;
+    document.title = STATES[h].name + " · Vacation Navigators";
+    const target = pendingPlace && document.getElementById("pl-" + pendingPlace);
+    pendingPlace = null;
+    if (target) { target.classList.add("hl"); setTimeout(() => target.scrollIntoView({block:"center"}), 30); }
+    else window.scrollTo(0,0);
+  } else {
+    const wasState = !sp.hidden;
+    sp.hidden = true; home.hidden = false; document.title = "Vacation Navigators";
+    if (wasState) { const el = h && document.getElementById(h); if (el) el.scrollIntoView(); else window.scrollTo(0,0); }
+  }
+}
+window.addEventListener("hashchange", route);
+route();
+
+/* Search */
+(function(){
+  const q = document.getElementById("q"), list = document.getElementById("q-results");
+  const items = ALL_PLACES.map(p => ({label:p.n, sub:p.state + " · " + p.t, href:"#" + p.k, place:slug(p.n), text:(p.n + " " + p.state + " " + p.t + " " + p.d).toLowerCase()}))
+    .concat(Object.entries(STATES).map(([k,st]) => ({label:st.name, sub:"State guide", href:"#" + k, text:(st.name + " " + st.tag).toLowerCase()})))
+    .concat(PACKAGES.map(p => ({label:p.t, sub:"Package · " + p.d, href:"#packages", pkg:p.t, text:(p.t + " " + p.r + " " + p.s).toLowerCase()})));
+  const render = () => {
+    const v = q.value.trim().toLowerCase();
+    if (!v) { list.hidden = true; return; }
+    const hits = items.filter(i => v.split(/\s+/).every(w => i.text.includes(w))).slice(0, 8);
+    list.innerHTML = hits.length ? hits.map((h,i) => '<li><a href="' + h.href + '" data-i="' + items.indexOf(h) + '">' + esc(h.label) + '<small>' + esc(h.sub) + '</small></a></li>').join("")
+      : '<li class="none">No match. Try Munnar, Coorg, beaches or temples, or ask us below.</li>';
+    list.hidden = false;
+  };
+  q.addEventListener("input", render);
+  q.addEventListener("focus", render);
+  q.addEventListener("keydown", e => {
+    const links = [...list.querySelectorAll("a")];
+    if (e.key === "ArrowDown" && links.length) { e.preventDefault(); links[0].focus(); }
+    if (e.key === "Escape") list.hidden = true;
+  });
+  list.addEventListener("keydown", e => {
+    const links = [...list.querySelectorAll("a")], i = links.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); (links[i+1] || links[i]).focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); (links[i-1] || q).focus(); }
+    if (e.key === "Escape") { list.hidden = true; q.focus(); }
+  });
+  list.addEventListener("click", e => {
+    const a = e.target.closest("a"); if (!a) return;
+    const it = items[+a.dataset.i];
+    if (it.place) pendingPlace = it.place;
+    if (it.pkg) {
+      e.preventDefault();
+      document.querySelector('.filters button[data-f="all"]').click();
+      const c = [...document.querySelectorAll("#grid .pkg")].find(el => el.querySelector("h3").textContent === it.pkg);
+      if (c) { c.scrollIntoView({block:"center"}); c.classList.add("hl-pkg"); setTimeout(() => c.classList.remove("hl-pkg"), 2500); }
+    }
+    list.hidden = true;
+  });
+  document.getElementById("search").addEventListener("submit", e => {
+    e.preventDefault(); const a = list.querySelector("a"); if (a) a.click();
+  });
+  document.addEventListener("click", e => { if (!e.target.closest("#search")) list.hidden = true; });
+})();
+
+document.getElementById("copy").addEventListener("click", async e => {
+  try { await navigator.clipboard.writeText(document.getElementById("msg-text").textContent); e.target.textContent = "Copied"; }
+  catch { e.target.textContent = "Select the text above to copy"; }
+});
+</script>
+</body>
+</html>
