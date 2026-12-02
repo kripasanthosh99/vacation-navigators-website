@@ -86,6 +86,8 @@ section{padding:72px 0}
 .filters button{font:600 .9rem var(--body);border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer}
 .filters button[aria-pressed="true"]{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;align-items:start}
+/* Anything marked hidden (e.g. filtered-out packages) must stay hidden, even if its class sets display */
+[hidden]{display:none !important}
 .pkg{border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;background:var(--paper);position:relative}
 .pkg .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .pkg .st{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
@@ -206,6 +208,12 @@ section,.place,.pkg{scroll-margin-top:90px}
 .q-results li a:hover,.q-results li a:focus{background:var(--leaf);outline:none}
 .q-results small{color:var(--muted);white-space:nowrap}
 .q-results .none{padding:10px 12px;color:var(--muted);font-size:.92rem}
+.q-results{max-height:360px;overscroll-behavior:contain}
+.q-results .grp{position:sticky;top:-6px;background:#fff;display:flex;justify-content:space-between;padding:10px 12px 6px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);border-bottom:1px solid var(--line);z-index:1}
+.q-results .grp small{letter-spacing:0;text-transform:none;font-weight:500}
+.q-toggle{flex:none;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:var(--leaf);color:var(--green-deep);cursor:pointer;transition:transform .2s}
+.q-toggle:hover{background:#c9e2d6}
+.q-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
 .state-link{text-decoration:none}
 .state-link:hover{color:var(--green)}
 .more{margin-top:auto;padding-top:10px;font-weight:700;color:var(--green);text-decoration:none;font-size:.92rem}
@@ -337,7 +345,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <form class="search" id="search" role="search" autocomplete="off">
         <label for="q" class="sr">Search destinations</label>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search a place, e.g. Munnar, Hampi, Ooty" aria-controls="q-results">
+        <input id="q" type="search" placeholder="Search a place, e.g. Munnar, Hampi, Ooty" aria-controls="q-results" aria-expanded="false">
+        <button type="button" class="q-toggle" id="q-toggle" aria-label="Show all places" aria-controls="q-results" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <ul id="q-results" class="q-results" role="listbox" hidden></ul>
       </form>
       <div class="hero-actions">
@@ -666,7 +675,8 @@ PACKAGES.forEach(p => grid.appendChild(card(p)));
 sel.innerHTML = '<option value="">Not sure yet, suggest one</option>' +
   PACKAGES.map(p => '<option>' + p.t + ' (' + p.d + ')</option>').join('');
 
-grid.addEventListener("click", e => {
+/* "Enquire" on any package card (home page or a state page) preselects that package in the form */
+document.addEventListener("click", e => {
   const a = e.target.closest("[data-pick]");
   if(!a) return;
   const opt = [...sel.options].find(o => o.text.startsWith(a.dataset.pick));
@@ -740,7 +750,7 @@ document.getElementById("rv-form").addEventListener("submit", e => {
 });
 
 /* Website link that the Share button sends */
-const SITE_URL = "https://claude.ai/artifact/X8648gy5FjZN7AqrzgGmXm";
+const SITE_URL = "https://kripasanthosh99.github.io/vacation-navigators-website/";
 const SHARE_TEXT = "Check out Vacation Navigators: tour packages for Kerala, Karnataka and Tamil Nadu";
 (function(){
   const btn = document.getElementById("share-btn"), menu = document.getElementById("share-menu");
@@ -903,7 +913,7 @@ function renderState(k){
     '<div class="kicker">' + esc(st.tag) + '</div><h1>' + st.name + '</h1><p>' + esc(st.intro) + '</p></div></div>' +
     '<div class="wrap">' +
     '<div class="facts">' + Object.entries(st.facts).map(([l,v]) => '<div class="fact"><div class="label">' + l + '</div><div class="v">' + esc(v) + '</div></div>').join("") + '</div>' +
-    '<div class="sp-sec"><h2>Places to visit</h2><div class="places-grid">' + ALL_PLACES.filter(p => p.k === k).map(p => placeCard(p).replace('<a class="place"', '<a class="place" id="pl-' + slug(p.n) + '"')).join("") + '</div></div>' +
+    '<div class="sp-sec"><h2>Places to visit</h2><div class="places-grid">' + ALL_PLACES.filter(p => p.k === k).map(p => placeCard(p).replace('<a class="place', '<a id="pl-' + slug(p.n) + '" class="place')).join("") + '</div></div>' +
     '<div class="sp-sec"><h2>Food and culture</h2><div class="two">' +
       '<div class="g"><h3>Must-try food</h3><p>' + esc(st.food) + '</p></div>' +
       '<div class="g"><h3>Festivals</h3><p>' + esc(st.festivals) + '</p></div>' +
@@ -943,26 +953,40 @@ route();
   const items = ALL_PLACES.map(p => ({label:p.n, sub:p.state + " · " + p.t, href:"#" + p.k, place:slug(p.n), text:(p.n + " " + p.state + " " + p.t + " " + p.d).toLowerCase()}))
     .concat(Object.entries(STATES).map(([k,st]) => ({label:st.name, sub:"State guide", href:"#" + k, text:(st.name + " " + st.tag).toLowerCase()})))
     .concat(PACKAGES.map(p => ({label:p.t, sub:"Package · " + p.d, href:"#packages", pkg:p.t, text:(p.t + " " + p.r + " " + p.s).toLowerCase()})));
+  const toggle = document.getElementById("q-toggle");
+  const row = (h, sub) => '<li><a href="' + h.href + '" data-i="' + items.indexOf(h) + '">' + esc(h.label) + '<small>' + esc(sub || h.sub) + '</small></a></li>';
+  const setOpen = open => { list.hidden = !open; q.setAttribute("aria-expanded", open); toggle.setAttribute("aria-expanded", open); };
+  /* Empty box: drop-down of every place, grouped by state (A–Z). Typing narrows it down. */
+  const allPlaces = () => Object.values(STATES).map(st => {
+    const places = items.filter(i => i.place && i.sub.startsWith(st.name + " ·")).sort((a,b) => a.label.localeCompare(b.label));
+    return '<li class="grp" role="presentation">' + esc(st.name) + '<small>' + places.length + ' places</small></li>' + places.map(h => row(h, h.sub.slice(st.name.length + 3))).join("");
+  }).join("");
   const render = () => {
     const v = q.value.trim().toLowerCase();
-    if (!v) { list.hidden = true; return; }
+    if (!v) { list.innerHTML = allPlaces(); list.scrollTop = 0; setOpen(true); return; }
     const hits = items.filter(i => v.split(/\s+/).every(w => i.text.includes(w))).slice(0, 8);
-    list.innerHTML = hits.length ? hits.map((h,i) => '<li><a href="' + h.href + '" data-i="' + items.indexOf(h) + '">' + esc(h.label) + '<small>' + esc(h.sub) + '</small></a></li>').join("")
+    list.innerHTML = hits.length ? hits.map(h => row(h)).join("")
       : '<li class="none">No match. Try Munnar, Coorg, beaches or temples, or ask us below.</li>';
-    list.hidden = false;
+    setOpen(true);
   };
   q.addEventListener("input", render);
-  q.addEventListener("focus", render);
+  let quietFocus = false;
+  q.addEventListener("focus", () => { if (!quietFocus) render(); });
+  q.addEventListener("click", () => { if (list.hidden) render(); });
+  toggle.addEventListener("click", () => {
+    if (list.hidden) { render(); quietFocus = true; q.focus({preventScroll:true}); quietFocus = false; }
+    else setOpen(false);
+  });
   q.addEventListener("keydown", e => {
     const links = [...list.querySelectorAll("a")];
     if (e.key === "ArrowDown" && links.length) { e.preventDefault(); links[0].focus(); }
-    if (e.key === "Escape") list.hidden = true;
+    if (e.key === "Escape") setOpen(false);
   });
   list.addEventListener("keydown", e => {
     const links = [...list.querySelectorAll("a")], i = links.indexOf(document.activeElement);
     if (e.key === "ArrowDown") { e.preventDefault(); (links[i+1] || links[i]).focus(); }
     if (e.key === "ArrowUp") { e.preventDefault(); (links[i-1] || q).focus(); }
-    if (e.key === "Escape") { list.hidden = true; q.focus(); }
+    if (e.key === "Escape") { setOpen(false); quietFocus = true; q.focus(); quietFocus = false; }
   });
   list.addEventListener("click", e => {
     const a = e.target.closest("a"); if (!a) return;
@@ -974,12 +998,12 @@ route();
       const c = [...document.querySelectorAll("#grid .pkg")].find(el => el.querySelector("h3").textContent === it.pkg);
       if (c) { c.scrollIntoView({block:"center"}); c.classList.add("hl-pkg"); setTimeout(() => c.classList.remove("hl-pkg"), 2500); }
     }
-    list.hidden = true;
+    setOpen(false);
   });
   document.getElementById("search").addEventListener("submit", e => {
-    e.preventDefault(); const a = list.querySelector("a"); if (a) a.click();
+    e.preventDefault(); if (!q.value.trim()) return; const a = list.querySelector("a"); if (a) a.click();
   });
-  document.addEventListener("click", e => { if (!e.target.closest("#search")) list.hidden = true; });
+  document.addEventListener("click", e => { if (!e.target.closest("#search")) setOpen(false); });
 })();
 
 </script>
