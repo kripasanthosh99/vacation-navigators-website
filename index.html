@@ -132,6 +132,31 @@ textarea{resize:vertical;min-height:80px}
 .form-actions .btn{background:var(--green);color:#fff}
 .form-actions .btn:hover{background:var(--green-deep)}
 .field .hint{font-size:.8rem;color:var(--muted)}
+label .hint{font-weight:400}
+/* Enquiry form parts: 1 Personal details, 2 Travel details, 3 Package preference */
+#form fieldset{grid-column:1/-1;border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+#form fieldset + fieldset{border-top:1px solid var(--line);padding-top:20px}
+#form legend{float:left;width:100%;grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0;margin:0;font-family:var(--display);font-size:1.25rem;color:var(--green-deep)}
+#form legend .step{color:var(--marigold);font-family:var(--display)}
+/* Type of trip: 2-column grid of buttons with icons */
+.trip-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.tcard{position:relative;cursor:pointer;font-weight:400}
+.tcard input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tcard span{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font:600 .92rem var(--body);color:var(--ink);transition:background .15s,border-color .15s}
+.tcard svg{flex:none;color:var(--green)}
+.tcard:hover span{border-color:var(--green)}
+.tcard input:checked + span{border-color:var(--green);background:var(--leaf);box-shadow:inset 0 0 0 1px var(--green);color:var(--green-deep)}
+.tcard input:focus-visible + span{outline:3px solid var(--marigold);outline-offset:2px}
+/* Budget: list of round radio buttons */
+.radios{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.radio{display:flex;align-items:center;gap:12px;padding:8px 0;cursor:pointer;font:500 .98rem var(--body)}
+.radio input{flex:none;width:20px;height:20px;margin:0;padding:0;accent-color:var(--green);cursor:pointer}
+.req-note{grid-column:1/-1;margin:0;font-size:.82rem;color:var(--muted)}
+.req{color:#b3261e}
+.field .label{font-weight:600;font-size:.88rem}
+.ferr{color:#b3261e;font-size:.84rem;font-weight:600}
+.ferr:empty{display:none}
+#form [aria-invalid="true"]{border-color:#b3261e;background:#fdf3f2}
 #f-date{cursor:pointer;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%231d6b55' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:40px}
 /* Date range calendar (flatpickr) in site colours */
 .flatpickr-calendar{font-family:var(--body);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.22)}
@@ -144,6 +169,39 @@ textarea{resize:vertical;min-height:80px}
 .contact .label{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--marigold);font-weight:700}
 .contact .val{font-size:1.2rem;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
 .contact .sub{font-size:.88rem;color:#b9d3c7}
+/* "Plan your trip" section on the page: a short card whose button opens the form pop-up */
+.enq-cta{background:#fff;color:var(--ink);border-radius:18px;padding:28px}
+.enq-cta h3{font-size:1.6rem;color:var(--green-deep)}
+.enq-cta ul{margin:14px 0;padding-left:20px}
+.enq-cta li{margin:6px 0}
+.enq-cta p{color:var(--muted);margin:0 0 20px}
+.enq-cta .btn{background:var(--green);color:#fff}
+.enq-cta .btn:hover{background:var(--green-deep)}
+/* Enquiry form pop-up: fixed title bar, the form scrolls underneath */
+html.form-open{overflow:hidden}
+dialog.enq-dlg{width:min(720px,calc(100vw - 32px));max-width:none;max-height:min(92vh,920px);padding:0;border:0;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
+dialog.enq-dlg[open]{display:flex;flex-direction:column;animation:enq-in .25s ease}
+dialog.enq-dlg::backdrop{background:rgba(5,25,20,.6)}
+@keyframes enq-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog.enq-dlg[open]{animation:none}}
+.enq-top{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 20px 16px 26px;background:var(--green-deep);color:#fff}
+.enq-top h2{font-size:1.6rem;color:#fff}
+.enq-top p{margin:4px 0 0;font-size:.9rem;color:#b9d3c7}
+.enq-close{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.enq-close:hover{background:rgba(255,255,255,.12)}
+.enq-close:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.enq-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.enq-body form{border-radius:0}
+.enq-talk{grid-column:1/-1;margin:0;font-size:.88rem;color:var(--muted)}
+.enq-talk a{color:var(--green);font-weight:700;white-space:nowrap}
+.enq-body .flatpickr-wrapper{display:block;width:100%}
+.enq-body .flatpickr-calendar.animate.open{animation:none}   /* no slide-in, so it scrolls fully into view */
+@media (max-width:560px){
+  dialog.enq-dlg{width:100vw;height:100dvh;max-height:none;margin:0;inset:0;border-radius:0}
+  .enq-top{padding:14px 12px 12px 18px}
+  .enq-top h2{font-size:1.3rem}
+  .enq-top p{font-size:.82rem}
+}
 
 /* Reviews */
 .rev-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
@@ -386,6 +444,7 @@ dialog.drawer::backdrop{background:rgba(5,25,20,.55)}
   .menu-btn{display:grid;margin-left:auto}
   .why{grid-template-columns:1fr}
   form{grid-template-columns:1fr;padding:20px}
+  #form fieldset .field:not(.pair){grid-column:1/-1}
   .grid{grid-template-columns:1fr}
 }
 </style>
@@ -443,6 +502,52 @@ dialog.drawer::backdrop{background:rgba(5,25,20,.55)}
     </div>
     <ul id="drawer-links"></ul>
     <div class="drawer-foot"><a class="btn" href="#enquire">Plan my trip</a></div>
+  </div>
+</dialog>
+
+<!-- Enquiry form pop-up: opened by every "Plan my trip", "Contact" and "Enquire" link -->
+<dialog class="enq-dlg" id="enq-dlg" aria-labelledby="enq-title">
+  <div class="enq-top">
+    <div><h2 id="enq-title">Plan your trip with us</h2><p>We'll reply on WhatsApp with a day-by-day plan and price, usually within a few hours.</p></div>
+    <button type="button" class="enq-close" id="enq-close" aria-label="Close form">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="enq-body" id="enq-body">
+      <form id="form" novalidate>
+        <p class="req-note">Fields marked <span class="req">*</span> are required.</p>
+
+        <fieldset>
+          <legend><span class="step">01.</span>Personal information</legend>
+          <div class="field full"><label for="f-name">Full name <span class="req" aria-hidden="true">*</span></label><input id="f-name" required autocomplete="name" placeholder="Enter your full name" aria-describedby="f-name-err"><span class="ferr" id="f-name-err"></span></div>
+          <div class="field"><label for="f-email">Email address <span class="req" aria-hidden="true">*</span></label><input id="f-email" type="email" required autocomplete="email" inputmode="email" placeholder="example@email.com" aria-describedby="f-email-err"><span class="ferr" id="f-email-err"></span></div>
+          <div class="field"><label for="f-phone">Contact number <span class="req" aria-hidden="true">*</span></label><input id="f-phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" aria-describedby="f-phone-err f-phone-hint"><span class="hint" id="f-phone-hint">Add the country code if you are outside India, e.g. +44</span><span class="ferr" id="f-phone-err"></span></div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="step">02.</span>Travel details</legend>
+          <div class="field full"><label for="f-dest">Preferred destination <span class="req" aria-hidden="true">*</span></label><select id="f-dest" required aria-describedby="f-dest-err"></select><span class="ferr" id="f-dest-err"></span></div>
+          <div class="field full"><label for="f-date">Expected travel dates</label><input id="f-date" placeholder="Select start and end date" autocomplete="off"><span class="hint">Tap your start date, then your end date. Leave empty if your dates are flexible.</span></div>
+          <div class="field pair"><label for="f-adults">Adults</label><select id="f-adults"></select></div>
+          <div class="field pair"><label for="f-kids">Children <span class="hint">(below 12)</span></label><select id="f-kids"></select></div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="step">03.</span>Package preferences</legend>
+          <div class="field full"><label for="f-pkg">Package</label><select id="f-pkg"></select></div>
+          <div class="field full"><span class="label" id="trip-label">Type of trip</span>
+            <div class="trip-grid" role="radiogroup" aria-labelledby="trip-label" id="f-trip"></div></div>
+          <div class="field full"><span class="label" id="budget-label">Estimated budget</span>
+            <span class="hint" id="budget-note"></span>
+            <div class="radios" role="radiogroup" aria-labelledby="budget-label" aria-describedby="budget-note" id="f-budget"></div></div>
+          <div class="field full"><label for="f-stay">Preferred accommodation</label>
+            <select id="f-stay"><option value="">No preference</option><option>Budget</option><option selected>3 Star</option><option>4 Star</option><option>5 Star</option><option>Resort</option><option>Homestay</option><option>Houseboat</option></select></div>
+          <div class="field full"><label for="f-msg">Additional requirements</label><textarea id="f-msg" placeholder="Tell us about your preferred activities, places to visit, special requirements, etc."></textarea></div>
+        </fieldset>
+
+        <div class="form-actions"><button class="btn" type="submit">Send enquiry on WhatsApp</button><span id="err" class="ferr" role="alert"></span></div>
+        <p class="enq-talk">Prefer to talk? Call or WhatsApp <a href="tel:+919895538943">+91 98955 38943</a>, open 24 hours.</p>
+      </form>
   </div>
 </dialog>
 
@@ -714,14 +819,16 @@ dialog.drawer::backdrop{background:rgba(5,25,20,.55)}
       </div>
     </div>
     <div class="enq">
-      <form id="form" novalidate>
-        <div class="field"><label for="f-name">Your name</label><input id="f-name" required autocomplete="name" placeholder="e.g. Anil Kumar"></div>
-        <div class="field"><label for="f-people">Number of travellers</label><input id="f-people" type="number" min="1" value="2"></div>
-        <div class="field full"><label for="f-pkg">Package</label><select id="f-pkg"></select></div>
-        <div class="field full"><label for="f-date">Travel dates</label><input id="f-date" placeholder="Select start and end date" autocomplete="off"><span class="hint">Tap your start date, then your end date. Leave empty if your dates are flexible.</span></div>
-        <div class="field full"><label for="f-msg">Anything else?</label><textarea id="f-msg" placeholder="Hotel budget, kids travelling, places you want to add..."></textarea></div>
-        <div class="form-actions"><button class="btn" type="submit">Send enquiry on WhatsApp</button><span id="err" style="color:#b3261e;font-size:.9rem" role="alert"></span></div>
-      </form>
+      <div class="enq-cta">
+        <h3>Tell us about your trip</h3>
+        <ul>
+          <li>Where you'd like to go and when</li>
+          <li>Who is travelling and your budget</li>
+          <li>The kind of stay you prefer</li>
+        </ul>
+        <p>It takes about two minutes. We reply on WhatsApp with a day-by-day plan and price.</p>
+        <a class="btn" href="#enquire">Plan my trip</a>
+      </div>
       <div class="contact">
         <div class="card"><div class="label">Call or WhatsApp</div><a class="val" id="phone-show" href="tel:+919895538943" style="display:block;color:inherit;text-decoration:none">+91 98955 38943</a><div class="sub">Open 24 hours, all days</div></div>
         <div class="card"><div class="label">Visit our office</div><div class="val">Elamkulam Building, 1st Floor</div><div class="sub">Near Railway Station, Kureekad, Ernakulam, Kerala 682305</div></div>
@@ -774,6 +881,32 @@ dialog.drawer::backdrop{background:rgba(5,25,20,.55)}
 <script>
 /* Put the full WhatsApp number here, with country code and no spaces or "+". Example: "919895412345" */
 const WHATSAPP_NUMBER = "919895538943";
+
+/* ---- Enquiry form choices: edit these lists to change the form ---- */
+/* Type of trip, shown two per row: [name, icon] */
+const TRIP_TYPES = [
+  ["Family trip",  '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'],
+  ["Honeymoon",    '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/>'],
+  ["Adventure",    '<path d="M3 20l6-11 4 6 3-4 5 9z"/>'],
+  ["Friends trip", '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>'],
+  ["Solo trip",    '<path d="M6 8a6 6 0 0 1 12 0v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M9 21v-5h6v5M9 11h6"/>'],
+  ["Corporate",    '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>']
+];
+/* Budget choices. A solo traveller pays for the whole car and room alone, so Solo trip gets its own list.
+   ⚠ DUMMY FIGURES FOR NOW – replace with the real budget ranges. */
+const BUDGETS = {
+  shared: {
+    label: "Estimated budget per person (for minimum 2 people)",
+    note:  "",
+    options: ["Below ₹25,000", "₹25,000 – ₹50,000", "₹50,000 – ₹1 lakh", "Above ₹1 lakh"]
+  },
+  solo: {
+    label: "Estimated budget for a solo trip (1 person)",
+    note:  "Solo trips cost more per person because the car and room are not shared.",
+    options: ["Below ₹40,000", "₹40,000 – ₹75,000", "₹75,000 – ₹1.5 lakh", "Above ₹1.5 lakh"]
+  }
+};
+const SOLO_TRIP = "Solo trip";
 
 const PACKAGES = [
   {s:"Kerala", t:"Munnar, Thekkady and Alleppey", d:"5N / 6D", r:"Kochi → Munnar → Thekkady → Alleppey → Kochi", h:["Tea gardens and Eravikulam National Park","Spice plantation and Periyar lake boating","One night on a private houseboat"], p:18500, pop:true, img:"images/munnar.jpg"},
@@ -877,32 +1010,132 @@ const datePicker = window.flatpickr ? flatpickr("#f-date", {
   minDate: "today",
   dateFormat: "Y-m-d",
   disableMobile: true,
+  static: true,   /* the calendar sits inside the form pop-up, so it scrolls with it */
+  onOpen: (sel, str, fp) => {
+    /* the pop-up is hidden when the page loads, so the calendar re-measures its width the first time it opens */
+    if (fp.calendarContainer.offsetWidth < 100) fp.set("showMonths", fp.config.showMonths);
+    setTimeout(() => fp.calendarContainer.scrollIntoView({block: "nearest"}), 0);
+  },
   showMonths: window.innerWidth >= 720 ? 2 : 1,
   onValueUpdate: (sel, str, fp) => { fp.input.value = travelDatesLabel(sel); }
 }) : null;
 
+/* ---- Enquiry form ---- */
 const form = document.getElementById("form");
+const $f = id => document.getElementById(id);
+const val = id => $f(id).value.trim();
+
+/* Adults 1–10 (default 2), children 0–10 (default 0), then "More than 10" */
+const countOptions = (from, def) => Array.from({length: 11 - from}, (_, i) => from + i)
+  .map(n => '<option' + (n === def ? ' selected' : '') + '>' + n + '</option>').join("") + '<option value="More than 10">More than 10</option>';
+$f("f-adults").innerHTML = countOptions(1, 2);
+$f("f-kids").innerHTML = countOptions(0, 0);
+
+/* Type of trip and budget: tap-to-choose buttons */
+const escF = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$f("f-trip").innerHTML = TRIP_TYPES.map(([t, icon]) =>
+  '<label class="tcard"><input type="radio" name="trip" value="' + escF(t) + '"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>' + escF(t) + '</span></label>').join("");
+const radio = (name, v) => '<label class="radio"><input type="radio" name="' + name + '" value="' + escF(v) + '">' + escF(v) + '</label>';
+const picked = name => { const r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ""; };
+function showBudgets(){
+  const b = picked("trip") === SOLO_TRIP ? BUDGETS.solo : BUDGETS.shared;
+  if ($f("f-budget").dataset.kind === (b === BUDGETS.solo ? "solo" : "shared")) return;
+  $f("f-budget").dataset.kind = b === BUDGETS.solo ? "solo" : "shared";
+  $f("budget-label").textContent = b.label;
+  $f("budget-note").textContent = b.note;
+  $f("budget-note").hidden = !b.note;
+  $f("f-budget").innerHTML = b.options.map(o => radio("budget", o)).join("");   /* ranges differ, so the old choice is cleared */
+}
+showBudgets();
+$f("f-trip").addEventListener("change", () => {
+  showBudgets();
+  if (picked("trip") === SOLO_TRIP) { $f("f-adults").value = "1"; $f("f-kids").value = "0"; }   /* solo = one traveller */
+});
+
+/* Checks for the required fields; the message shows under the field */
+const CHECKS = {
+  "f-name":  v => v ? "" : "Please enter your full name.",
+  "f-email": v => !v ? "Please enter your email address." : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Please enter a valid email address, e.g. name@gmail.com",
+  "f-phone": v => { const d = v.replace(/[\s\-().]/g, "");
+    return !v ? "Please enter your contact number." : /^\+?\d{10,15}$/.test(d) ? "" : "Please enter a valid phone number (10 digits, or with country code)."; },
+  "f-dest":  v => v ? "" : "Please choose a destination, or pick \"Not sure yet\"."
+};
+function check(id){
+  const msg = CHECKS[id](val(id));
+  $f(id + "-err").textContent = msg;
+  $f(id).setAttribute("aria-invalid", msg ? "true" : "false");
+  return !msg;
+}
+Object.keys(CHECKS).forEach(id => {
+  $f(id).addEventListener("blur", () => { if (val(id) || $f(id).getAttribute("aria-invalid") === "true") check(id); });
+  ["input", "change"].forEach(ev => $f(id).addEventListener(ev, () => { if ($f(id).getAttribute("aria-invalid") === "true") check(id); }));
+});
+
 form.addEventListener("submit", e => {
   e.preventDefault();
-  const v = id => document.getElementById(id).value.trim();
-  const err = document.getElementById("err");
-  if(!v("f-name")) { err.textContent = "Please enter your name."; return; }
+  const bad = Object.keys(CHECKS).filter(id => !check(id));
+  const err = $f("err");
+  if (bad.length) {
+    err.textContent = "Please fill in the required details above.";
+    $f(bad[0]).focus();
+    return;
+  }
   err.textContent = "";
-  const dates = datePicker ? travelDatesLabel(datePicker.selectedDates) : v("f-date");
+  const dates = datePicker ? travelDatesLabel(datePicker.selectedDates) : val("f-date");
+  const adults = val("f-adults"), kids = val("f-kids");
+  const people = adults + (adults === "1" ? " adult" : " adults") + (kids !== "0" ? ", " + kids + (kids === "1" ? " child" : " children") : "");
+  const trip = picked("trip"), budget = picked("budget");
   const lines = [
     "Hello Vacation Navigators,",
     "I'd like to plan a trip.",
-    "Name: " + v("f-name"),
-    "Package: " + (v("f-pkg") || "Not sure yet, please suggest"),
+    "",
+    "*Personal information*",
+    "Name: " + val("f-name"),
+    "Email: " + val("f-email"),
+    "Phone: " + val("f-phone"),
+    "",
+    "*Travel details*",
+    "Destination: " + (val("f-dest") || "Not sure yet, please suggest"),
     "Travel dates: " + (dates || "Flexible"),
-    "Travellers: " + (v("f-people") || "2")
+    "Travellers: " + people,
+    "",
+    "*Package preferences*",
+    "Package: " + (val("f-pkg") || "Not sure yet, please suggest"),
+    "Type of trip: " + (trip || "Not mentioned"),
+    (trip === SOLO_TRIP ? "Budget (solo trip): " : "Budget per person: ") + (budget || "Not mentioned"),
+    "Accommodation: " + (val("f-stay") || "No preference")
   ];
-  if (v("f-msg")) lines.push("Notes: " + v("f-msg"));
+  if (val("f-msg")) lines.push("", "*Additional requirements*", val("f-msg"));
   const url = "https://wa.me/" + (WHATSAPP_NUMBER || "") + "?text=" + encodeURIComponent(lines.join("\n"));
   /* One tap: open WhatsApp straight away (new tab on desktop; if blocked, open in this tab) */
   const w = window.open(url, "_blank");
   if (w) w.opener = null; else location.href = url;
 });
+
+/* Enquiry form pop-up. Every link to #enquire ("Plan my trip", "Contact", "Enquire" on a package,
+   "Ask for a custom plan", "Plan a trip here") opens it instead of scrolling down the page.
+   Closes with ✕, Esc, a click on the dark area or the Back button. What was typed is kept. */
+(function(){
+  const dlg = document.getElementById("enq-dlg"), body = document.getElementById("enq-body"), html = document.documentElement;
+  const unlock = () => html.classList.remove("form-open");
+  function openForm(){
+    if (!dlg.open) { dlg.showModal(); html.classList.add("form-open"); }
+    body.scrollTop = 0;
+  }
+  const closeForm = () => { unlock(); if (dlg.open) dlg.close(); };
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href="#enquire"]');
+    if (!a) return;
+    e.preventDefault();
+    openForm();
+  });
+  document.getElementById("enq-close").addEventListener("click", closeForm);
+  dlg.addEventListener("click", e => { if (e.target === dlg) closeForm(); });
+  dlg.addEventListener("cancel", unlock);
+  dlg.addEventListener("close", unlock);
+  window.addEventListener("hashchange", () => { if (dlg.open) closeForm(); });
+  if (location.hash === "#enquire") openForm();   /* a shared link to the form opens it straight away */
+})();
 
 document.getElementById("rv-form").addEventListener("submit", e => {
   e.preventDefault();
@@ -1077,6 +1310,11 @@ const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ALL_PLACES = Object.entries(STATES).flatMap(([k,st]) => st.places.map(([n,t,d]) => ({n,t,d,k,state:st.name})));
 let pendingPlace = null;
+/* "Preferred destination" dropdown in the enquiry form: the states first, then every place, by state */
+document.getElementById("f-dest").innerHTML = '<option value="">Select destination</option>' +
+  '<optgroup label="States">' + ["Kerala", "Karnataka", "Tamil Nadu", "More than one state", "Not sure yet"].map(o => '<option>' + o + '</option>').join("") + '</optgroup>' +
+  Object.values(STATES).map(st => '<optgroup label="Places in ' + esc(st.name) + '">' +
+    ALL_PLACES.filter(p => p.state === st.name).map(p => '<option value="' + esc(p.n + ", " + p.state) + '">' + esc(p.n) + '</option>').join("") + '</optgroup>').join("");
 /* Photos for each place's pop-up gallery. The first photo is also the card picture.
    To add photos: put the files in the images folder and add their names to the place's list,
    e.g. "wayanad": ["images/wayanad-1.jpg", "images/wayanad-2.jpg"] */
@@ -1223,8 +1461,9 @@ document.addEventListener("click", e => { const a = e.target.closest("[data-plac
     else if (scope[idx + d]) show(idx + d);                       /* ...then the next place */
   });
   plan.addEventListener("click", () => {
-    const p = bySlug(scope[idx]), msg = document.getElementById("f-msg");
-    if (msg && !msg.value.trim()) msg.value = "I'd like to visit " + p.n + ".";
+    const p = bySlug(scope[idx]), dest = document.getElementById("f-dest");
+    dest.value = p.n + ", " + p.state;   /* picks the place being viewed in "Preferred destination" */
+    dest.dispatchEvent(new Event("change"));
     close();
   });
   more.addEventListener("click", () => { pendingPlace = scope[idx]; close(); });
