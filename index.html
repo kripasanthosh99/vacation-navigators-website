@@ -67,7 +67,7 @@ header{background:var(--green-deep);color:#fff;position:sticky;top:0;z-index:10}
 section{padding:72px 0}
 .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:32px}
 .head h2{font-size:clamp(1.9rem,3.6vw,2.6rem);color:var(--green-deep)}
-.head p{color:var(--muted);max-width:48ch;margin:8px 0 0}
+.head p{color:var(--muted);max-width:70ch;margin:8px 0 0}
 
 /* States */
 .states{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
@@ -82,8 +82,8 @@ section{padding:72px 0}
 
 /* Packages */
 #packages{background:#fff;border-block:1px solid var(--line)}
-.filters{display:flex;gap:8px;flex-wrap:wrap}
-.filters button{font:600 .9rem var(--body);border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.filters button{font:600 .92rem var(--body);border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer}
 .filters button[aria-pressed="true"]{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;align-items:start}
 /* Anything marked hidden (e.g. filtered-out packages) must stay hidden, even if its class sets display */
@@ -196,7 +196,8 @@ textarea{resize:vertical;min-height:80px}
 #to-top.show{opacity:1;visibility:visible;transform:none}
 #to-top:hover{background:#ffbb33}
 @media (prefers-reduced-motion:reduce){#to-top{transition:none}}
-section,.place,.pkg{scroll-margin-top:90px}
+/* Jumping to a section stops just below the sticky top bar; --hdr is the bar's real height (set by script) */
+section,.place,.pkg{scroll-margin-top:calc(var(--hdr, 74px) + 16px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .search{position:relative;display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:999px;padding:6px 8px 6px 18px;max-width:520px;margin:0 0 24px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .search svg{color:var(--green);flex:none}
@@ -228,7 +229,78 @@ section,.place,.pkg{scroll-margin-top:90px}
 .place .st{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
 .place h3{font-size:1.25rem;color:var(--green-deep)}
 .place p{margin:0;font-size:.9rem;color:var(--muted)}
+/* Show all / Show less under long lists */
+.cut{display:none !important}
+.more-wrap{display:flex;justify-content:center;margin-top:24px}
+.more-btn{display:inline-flex;align-items:center;gap:10px;font:700 .95rem var(--body);padding:12px 24px;border-radius:999px;border:2px solid var(--green-deep);background:var(--paper);color:var(--green-deep);cursor:pointer;transition:background .15s,color .15s}
+.more-btn:hover{background:var(--green-deep);color:#fff}
+.more-btn:focus-visible{outline:3px solid var(--marigold);outline-offset:3px}
+.more-btn .ar{display:inline-block;transition:transform .2s}
+.more-btn[aria-expanded="true"] .ar{transform:rotate(180deg)}
+@media (max-width:560px){.more-btn{width:100%;justify-content:center}}
+.place{cursor:pointer}
+.place .more-ph{margin-top:auto;padding-top:6px;font-size:.82rem;font-weight:700;color:var(--green)}
+
+/* Place gallery pop-up */
+html.gal-open{overflow:hidden}
+.gal{border:0;padding:0;border-radius:18px;width:min(880px,94vw);max-width:94vw;max-height:92vh;overflow:auto;background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.gal::backdrop{background:rgba(6,30,25,.8)}
+.gal-media{position:relative;background:var(--green-deep);overflow:hidden}
+.gal-track{display:flex;transition:transform .35s ease;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.gal-track.multi{cursor:grab}
+.gal-track.dragging{transition:none;cursor:grabbing}
+.gal-slide{flex:0 0 100%;aspect-ratio:16/10;max-height:62vh;margin:0}
+.gal-slide img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
+.gal-ph{display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;color:#cfe3d9;background:radial-gradient(circle at 30% 20%,#2a8a6e,var(--green-deep) 70%);padding:24px;aspect-ratio:16/7}
+.gal-ph svg{opacity:.8}
+.gal-ph span{font-size:.95rem}
+.gal-nav,.gal-close{position:absolute;display:grid;place-items:center;border:0;border-radius:50%;cursor:pointer;background:rgba(255,255,255,.92);color:var(--green-deep);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.gal-nav{top:50%;transform:translateY(-50%);width:46px;height:46px}
+.gal-nav:hover,.gal-close:hover{background:#fff}
+.gal-nav:disabled{opacity:.35;cursor:default}
+.gal-nav.prev{left:14px}
+.gal-nav.next{right:14px}
+.gal-close{top:12px;right:12px;width:40px;height:40px}
+.gal-count{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.55);color:#fff;font-size:.8rem;font-weight:700;padding:5px 11px;border-radius:999px}
+.gal-dots{display:flex;justify-content:center;gap:0;padding:6px 0 0}
+.gal-dots button{display:grid;place-items:center;min-width:28px;height:28px;padding:0 3px;border:0;background:none;cursor:pointer}
+.gal-dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--line);transition:width .2s}
+.gal-dots button[aria-current="true"]::before{background:var(--green);width:22px;border-radius:5px}
+.gal-body{padding:16px 24px 22px}
+.gal-body .st{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.gal-body h2{font-size:2rem;color:var(--green-deep);margin:4px 0 6px}
+.gal-body p{margin:0;color:var(--muted)}
+.gal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.gal-actions .btn2{display:inline-flex;align-items:center;border-radius:999px;padding:12px 20px;font:700 .95rem var(--body);text-decoration:none;color:var(--green-deep);box-shadow:inset 0 0 0 2px var(--line)}
+.gal-actions .btn2:hover{box-shadow:inset 0 0 0 2px var(--green)}
+.gal-places{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:12px;border-top:1px dashed var(--line)}
+.gal-places button{border:0;background:none;font:700 .9rem var(--body);color:var(--green);cursor:pointer;padding:6px 0}
+.gal-places button:hover{color:var(--green-deep);text-decoration:underline}
+@media (max-width:560px){
+  .gal{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+  .gal-slide{aspect-ratio:1/1;max-height:60dvh}
+  .gal-ph{aspect-ratio:16/9}
+  .gal-nav{width:38px;height:38px}
+  .gal-nav.prev{left:8px}.gal-nav.next{right:8px}
+  .gal-body{padding:14px 18px 24px}
+  .gal-body h2{font-size:1.7rem}
+}
 .culture-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+/* Sections marked data-fold (Food and culture, Stays, Travel guide, Experiences) open only when
+   the visitor asks: arrow button on the right of the heading */
+section[data-fold] .head{flex-wrap:nowrap;align-items:center;cursor:pointer}
+section[data-fold] .head > div{flex:1;min-width:0}
+section[data-fold].closed .head{margin-bottom:0}
+section[data-fold].closed{padding:48px 0}
+.fold-arrow{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid var(--green-deep);background:var(--paper);color:var(--green-deep);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
+.fold-arrow:hover{background:var(--green-deep);color:#fff}
+.fold-arrow:focus-visible{outline:3px solid var(--marigold);outline-offset:3px}
+.fold-arrow svg{transition:transform .25s}
+.fold-arrow[aria-expanded="true"] svg{transform:rotate(180deg)}
+.fold-body.opening{animation:fold-in .3s ease}
+@keyframes fold-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fold-body.opening{animation:none}.fold-arrow svg{transition:none}}
+@media (max-width:560px){.fold-arrow{width:44px;height:44px}section[data-fold].closed{padding:36px 0}}
 .cult{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
 .cult h3{font-size:1.5rem;color:var(--green-deep)}
 .cult dl{margin:0;display:grid;gap:10px}
@@ -287,8 +359,31 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .why{grid-template-columns:1fr 1fr}
   .enq{grid-template-columns:1fr}
 }
+/* Phone menu (☰ button + sidebar on the right). The button only shows on phones. */
+.menu-btn{display:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:#fff;place-items:center;cursor:pointer}
+.menu-btn:hover{background:rgba(255,255,255,.1)}
+.menu-btn:focus-visible,.drawer-close:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+html.menu-open{overflow:hidden}
+dialog.drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(320px,86vw);max-width:none;height:100%;max-height:none;padding:0;border:0;background:var(--paper);color:var(--ink);box-shadow:-12px 0 32px rgba(0,0,0,.25)}
+dialog.drawer[open]{animation:drawer-in .25s ease}
+dialog.drawer::backdrop{background:rgba(5,25,20,.55)}
+@keyframes drawer-in{from{transform:translateX(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){dialog.drawer[open]{animation:none}}
+.drawer-in{display:flex;flex-direction:column;min-height:100%}
+.drawer-top{display:flex;justify-content:space-between;align-items:center;padding:12px 12px 12px 22px;background:var(--green-deep);color:#fff}
+.drawer-top b{font-family:var(--display);font-weight:400;font-size:1.35rem}
+.drawer-close{width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.drawer-close:hover{background:rgba(255,255,255,.1)}
+.drawer ul{list-style:none;margin:0;padding:6px 0}
+.drawer li a{display:flex;justify-content:space-between;align-items:center;padding:15px 22px;text-decoration:none;font-weight:600;font-size:1.05rem;color:var(--green-deep);border-bottom:1px solid var(--line)}
+.drawer li a::after{content:"›";font-size:1.5rem;line-height:1;color:var(--muted)}
+.drawer li a:hover{background:var(--leaf)}
+.drawer li a[aria-current="true"]{background:var(--leaf);box-shadow:inset 4px 0 0 var(--marigold)}
+.drawer-foot{margin-top:auto;padding:20px 22px calc(20px + env(safe-area-inset-bottom))}
+.drawer-foot .btn{display:flex;width:100%;justify-content:center}
 @media (max-width:560px){
   .nav ul{display:none}
+  .menu-btn{display:grid;margin-left:auto}
   .why{grid-template-columns:1fr}
   form{grid-template-columns:1fr;padding:20px}
   .grid{grid-template-columns:1fr}
@@ -307,6 +402,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </svg>
       <b>Vacation Navigators</b>
     </a>
+    <button class="menu-btn" type="button" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
     <ul>
       <li><a href="#destinations">States</a></li>
       <li><a href="#popular">Destinations</a></li>
@@ -333,6 +431,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
   </nav>
 </header>
+
+<!-- Phone menu: opened by the ☰ button, slides in from the right -->
+<dialog class="drawer" id="drawer" aria-label="Menu">
+  <div class="drawer-in">
+    <div class="drawer-top">
+      <b>Menu</b>
+      <button type="button" class="drawer-close" id="drawer-close" aria-label="Close menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ul id="drawer-links"></ul>
+    <div class="drawer-foot"><a class="btn" href="#enquire">Plan my trip</a></div>
+  </div>
+</dialog>
 
 <main id="top">
 <div id="home">
@@ -426,20 +538,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <h2>Tour packages</h2>
         <p>Every package includes hotel stays, breakfast, a private car with driver, and all tolls and parking. Dates and hotels can be changed to suit you.</p>
       </div>
-      <div class="filters" role="group" aria-label="Filter packages by state">
-        <button type="button" data-f="all" aria-pressed="true">All</button>
-        <button type="button" data-f="Kerala" aria-pressed="false">Kerala</button>
-        <button type="button" data-f="Karnataka" aria-pressed="false">Karnataka</button>
-        <button type="button" data-f="Tamil Nadu" aria-pressed="false">Tamil Nadu</button>
-        <button type="button" data-f="Multi-state" aria-pressed="false">Combo</button>
-      </div>
+    </div>
+    <div class="filters" role="group" aria-label="Filter packages by state">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="Kerala" aria-pressed="false">Kerala</button>
+      <button type="button" data-f="Karnataka" aria-pressed="false">Karnataka</button>
+      <button type="button" data-f="Tamil Nadu" aria-pressed="false">Tamil Nadu</button>
+      <button type="button" data-f="Multi-state" aria-pressed="false">Combo</button>
     </div>
     <div class="grid" id="grid"></div>
     <p class="note">Prices are per person, based on two people sharing, and are sample figures to be updated. Final price depends on travel dates, hotel category and group size.</p>
   </div>
 </section>
 
-<section id="culture">
+<section id="culture" class="closed" data-fold>
   <div class="wrap">
     <div class="head">
       <div>
@@ -447,11 +559,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <p>Each state has its own food, festivals and art. Here is what to try, see and buy.</p>
       </div>
     </div>
-    <div class="culture-grid" id="culture-grid"></div>
+    <div class="culture-grid" id="culture-grid" hidden></div>
   </div>
 </section>
 
-<section id="stays">
+<section id="stays" class="closed" data-fold>
   <div class="wrap">
     <div class="head">
       <div>
@@ -459,7 +571,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <p>Tell us your budget and style. We match the stay to it, and you see the hotel name before you pay.</p>
       </div>
     </div>
-    <div class="stays">
+    <div class="stays" hidden>
       <div class="stay"><h3>Hotels</h3><p>Clean, central 3 and 4 star hotels in cities like Kochi, Mysore and Madurai.</p></div>
       <div class="stay"><h3>Resorts</h3><p>Hill and jungle resorts in Munnar, Coorg, Wayanad and Ooty with views and pools.</p></div>
       <div class="stay"><h3>Homestays</h3><p>Family-run stays on coffee and spice estates, with home-cooked local food.</p></div>
@@ -469,7 +581,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
 </section>
 
-<section id="guide">
+<section id="guide" class="closed" data-fold>
   <div class="wrap">
     <div class="head">
       <div>
@@ -477,7 +589,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <p>The basics to plan a South India trip. Ask us for advice for your exact dates.</p>
       </div>
     </div>
-    <div class="guide">
+    <div class="guide" hidden>
       <div class="g"><h3>How to reach</h3><p>Fly into Kochi, Thiruvananthapuram, Bengaluru, Mangaluru, Chennai, Coimbatore or Madurai. All are also on main train lines. We pick you up from the airport or station.</p></div>
       <div class="g"><h3>Best time to visit</h3><p>October to March is best for most places. April to June suits hill stations like Ooty, Munnar and Kodaikanal. June to September is monsoon: green, quiet and cheaper.</p></div>
       <div class="g"><h3>Getting around</h3><p>A private car with driver is the easiest way, and it is included in our packages. Add a houseboat in Alleppey or the Nilgiri toy train in Ooty for something special.</p></div>
@@ -494,7 +606,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
 </section>
 
-<section id="experiences">
+<section id="experiences" class="closed" data-fold>
   <div class="wrap">
     <div class="head">
       <div>
@@ -502,7 +614,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <p>Ask us to include any of these in your package.</p>
       </div>
     </div>
-    <div class="exp-cols">
+    <div class="exp-cols" hidden>
       <div>
         <h3>Adventure</h3>
         <ul class="exp">
@@ -634,6 +746,31 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
+<!-- Place gallery pop-up: opens when a place card is clicked -->
+<dialog class="gal" id="gal" aria-labelledby="gal-title">
+  <div class="gal-media">
+    <div class="gal-track" id="gal-track" aria-live="polite"></div>
+    <span class="gal-count" id="gal-count"></span>
+    <button type="button" class="gal-nav prev" id="gal-prev" aria-label="Previous photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" class="gal-nav next" id="gal-next" aria-label="Next photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" class="gal-close" id="gal-close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="gal-dots" id="gal-dots"></div>
+  <div class="gal-body">
+    <div class="st" id="gal-kicker"></div>
+    <h2 id="gal-title"></h2>
+    <p id="gal-desc"></p>
+    <div class="gal-actions">
+      <a class="btn" id="gal-plan" href="#enquire">Plan a trip here</a>
+      <a class="btn2" id="gal-more" href="#">More about this state →</a>
+    </div>
+    <div class="gal-places">
+      <button type="button" id="gal-prev-place"></button>
+      <button type="button" id="gal-next-place"></button>
+    </div>
+  </div>
+</dialog>
+
 <script>
 /* Put the full WhatsApp number here, with country code and no spaces or "+". Example: "919895412345" */
 const WHATSAPP_NUMBER = "919895538943";
@@ -653,6 +790,34 @@ const PACKAGES = [
   {s:"Multi-state", t:"South India Discovery", d:"9N / 10D", r:"Bengaluru → Mysore → Ooty → Munnar → Thekkady → Alleppey → Kochi", h:["Palaces, hill stations and backwaters in one trip","Toy train in Ooty, houseboat in Alleppey","Covers all three states"], p:34900, pop:true}
 ];
 
+/* "Show all / Show less" for long lists on the home page.
+   Shows about two rows (never fewer than minShown cards); the rest open on request. */
+function foldList(gridEl, itemSel, noun, minShown){
+  const wrap = document.createElement("div");
+  wrap.className = "more-wrap";
+  wrap.innerHTML = '<button type="button" class="more-btn" aria-expanded="false" aria-controls="' + gridEl.id + '"><span class="lbl"></span><span class="ar" aria-hidden="true">▾</span></button>';
+  gridEl.after(wrap);
+  const btn = wrap.querySelector("button"), lbl = btn.querySelector(".lbl");
+  let open = false, cols = 1;
+  function update(){
+    if (gridEl.offsetWidth) cols = getComputedStyle(gridEl).gridTemplateColumns.split(" ").length;
+    const all = [...gridEl.querySelectorAll(itemSel)], shown = all.filter(c => !c.hidden);
+    const n = Math.max(cols * 2, minShown);
+    all.forEach(c => c.classList.remove("cut"));
+    if (!open) shown.slice(n).forEach(c => c.classList.add("cut"));
+    wrap.hidden = shown.length <= n;
+    btn.setAttribute("aria-expanded", open);
+    lbl.textContent = open ? "Show less" : "Show all " + shown.length + " " + noun;
+  }
+  btn.addEventListener("click", () => {
+    open = !open; update();
+    if (!open) { const sec = gridEl.closest("section"); if (sec.getBoundingClientRect().top < 0) sec.scrollIntoView({block:"start"}); }
+  });
+  let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(update, 150); });
+  window.addEventListener("hashchange", () => setTimeout(update, 0));
+  return { reset(){ open = false; update(); }, reveal(el){ if (el.classList.contains("cut")) { open = true; update(); } } };
+}
+
 const grid = document.getElementById("grid");
 const sel = document.getElementById("f-pkg");
 const fmt = n => "₹" + n.toLocaleString("en-IN");
@@ -671,6 +836,8 @@ function card(p){
   return el;
 }
 PACKAGES.forEach(p => grid.appendChild(card(p)));
+const pkgFold = foldList(grid, ".pkg", "packages", 3);
+pkgFold.reset();
 
 sel.innerHTML = '<option value="">Not sure yet, suggest one</option>' +
   PACKAGES.map(p => '<option>' + p.t + ' (' + p.d + ')</option>').join('');
@@ -687,6 +854,7 @@ document.querySelectorAll(".filters button").forEach(b => b.addEventListener("cl
   document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
   const f = b.dataset.f;
   grid.querySelectorAll(".pkg").forEach(c => c.hidden = !(f === "all" || c.dataset.s === f));
+  pkgFold.reset();
 }));
 
 if (WHATSAPP_NUMBER) {
@@ -748,6 +916,37 @@ document.getElementById("rv-form").addEventListener("submit", e => {
   document.getElementById("rv-wa").href = "https://wa.me/" + (WHATSAPP_NUMBER || "") + "?text=" + encodeURIComponent(text);
   document.getElementById("rv-result").classList.add("show");
 });
+
+/* Phone menu: the ☰ button opens a sidebar on the right with the same links as the top menu.
+   The link for the part of the page you are on is highlighted. Tapping a link, ✕, the dark area or Esc closes it. */
+(function(){
+  const btn = document.getElementById("menu-btn"), dlg = document.getElementById("drawer"), html = document.documentElement;
+  /* keep --hdr equal to the top bar's height (it is taller on phones, where it has two rows) */
+  const hdr = document.querySelector("header");
+  const setHdr = () => html.style.setProperty("--hdr", hdr.offsetHeight + "px");
+  setHdr(); if (window.ResizeObserver) new ResizeObserver(setHdr).observe(hdr); else window.addEventListener("resize", setHdr);
+  const list = document.getElementById("drawer-links");
+  list.innerHTML = document.querySelector(".nav ul").innerHTML;
+  const links = [...list.querySelectorAll("a")];
+  function markCurrent(){
+    let cur = null;
+    if (document.getElementById("home").hidden) cur = links.find(a => a.getAttribute("href") === "#destinations");
+    else { const line = hdr.offsetHeight + 60;
+      links.forEach(a => { const s = document.querySelector(a.getAttribute("href")), r = s && s.getBoundingClientRect(); if (r && r.top <= line && r.bottom > line) cur = a; }); }
+    links.forEach(a => a.setAttribute("aria-current", a === cur ? "true" : "false"));
+  }
+  const unlock = () => { html.classList.remove("menu-open"); btn.setAttribute("aria-expanded", "false"); };
+  const close = () => { unlock(); if (dlg.open) dlg.close(); };
+  btn.addEventListener("click", () => {
+    markCurrent();
+    dlg.showModal(); html.classList.add("menu-open"); btn.setAttribute("aria-expanded", "true");
+  });
+  document.getElementById("drawer-close").addEventListener("click", close);
+  dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("a")) close(); });
+  dlg.addEventListener("close", unlock);
+  dlg.addEventListener("cancel", unlock);
+  window.addEventListener("hashchange", () => { if (dlg.open) close(); });
+})();
 
 /* Website link that the Share button sends */
 const SITE_URL = "https://kripasanthosh99.github.io/vacation-navigators-website/";
@@ -878,23 +1077,158 @@ const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ALL_PLACES = Object.entries(STATES).flatMap(([k,st]) => st.places.map(([n,t,d]) => ({n,t,d,k,state:st.name})));
 let pendingPlace = null;
-/* Photos for place cards; add more here as new photos arrive */
-const PLACE_IMG = {"munnar":"images/munnar.jpg","mysuru":"images/mysuru.jpg","coorg":"images/coorg.jpg"};
-const placeCard = p => '<a class="place' + (PLACE_IMG[slug(p.n)] ? ' has-img' : '') + '" href="#' + p.k + '" data-place="' + slug(p.n) + '">' + (PLACE_IMG[slug(p.n)] ? '<img class="thumb" src="' + PLACE_IMG[slug(p.n)] + '" alt="' + esc(p.n) + '" loading="lazy">' : '') + '<span class="st">' + esc(p.state) + ' · ' + esc(p.t) + '</span><h3>' + esc(p.n) + '</h3><p>' + esc(p.d) + '</p></a>';
+/* Photos for each place's pop-up gallery. The first photo is also the card picture.
+   To add photos: put the files in the images folder and add their names to the place's list,
+   e.g. "wayanad": ["images/wayanad-1.jpg", "images/wayanad-2.jpg"] */
+const PLACE_PHOTOS = {
+  "munnar":   ["images/munnar.jpg"],
+  "alleppey": ["images/kerala.jpg"],
+  "mysuru":   ["images/mysuru.jpg", "images/karnataka.jpg"],
+  "coorg":    ["images/coorg.jpg"],
+  "madurai":  ["images/tamil-nadu.jpg"]
+};
+const photosOf = s => PLACE_PHOTOS[s] || [];
+const placeCard = p => {
+  const s = slug(p.n), ph = photosOf(s);
+  return '<a class="place' + (ph.length ? ' has-img' : '') + '" href="#' + p.k + '" data-place="' + s + '">' +
+    (ph.length ? '<img class="thumb" src="' + ph[0] + '" alt="' + esc(p.n) + '" loading="lazy">' : '') +
+    '<span class="st">' + esc(p.state) + ' · ' + esc(p.t) + '</span><h3>' + esc(p.n) + '</h3><p>' + esc(p.d) + '</p>' +
+    '<span class="more-ph">' + (ph.length ? 'View photos' + (ph.length > 1 ? ' (' + ph.length + ')' : '') : 'View details') + ' →</span></a>';
+};
 
 /* Popular destinations tabs */
 (function(){
   const tabs = document.getElementById("cat-tabs"), out = document.getElementById("cat-places");
-  tabs.innerHTML = CATS.map(([v,l],i) => '<button type="button" role="tab" aria-selected="' + (i===0) + '" data-c="' + v + '">' + l + '</button>').join("");
-  const show = c => { out.innerHTML = ALL_PLACES.filter(p => p.t === c).map(placeCard).join(""); };
+  tabs.innerHTML = [["all","All"]].concat(CATS).map(([v,l],i) => '<button type="button" role="tab" aria-selected="' + (i===0) + '" data-c="' + v + '">' + l + '</button>').join("");
+  const fold = foldList(out, ".place", "places", 4);
+  const show = c => { out.innerHTML = ALL_PLACES.filter(p => c === "all" || p.t === c).map(placeCard).join(""); fold.reset(); };
   tabs.addEventListener("click", e => {
     const b = e.target.closest("button"); if(!b) return;
     tabs.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b));
     show(b.dataset.c);
   });
-  show(CATS[0][0]);
+  show("all");
 })();
 document.addEventListener("click", e => { const a = e.target.closest("[data-place]"); if(a) pendingPlace = a.dataset.place; });
+
+/* Place gallery pop-up: swipe on phones, arrows/dots/keyboard on computers,
+   and previous/next place links to move through the places in the same list */
+(function(){
+  const $ = id => document.getElementById(id);
+  const dlg = $("gal"), track = $("gal-track"), dots = $("gal-dots"), count = $("gal-count"),
+        prev = $("gal-prev"), next = $("gal-next"), pPrev = $("gal-prev-place"), pNext = $("gal-next-place"),
+        plan = $("gal-plan"), more = $("gal-more");
+  let scope = [], idx = 0, n = 1, cur = 0;
+  const bySlug = s => ALL_PLACES.find(p => slug(p.n) === s);
+  /* The photos sit side by side in a strip; moving the strip shows the next photo (works the same on every browser) */
+  const place = (offsetPx = 0) => { track.style.transform = "translateX(calc(" + (-cur * 100) + "% + " + offsetPx + "px))"; };
+  const go = i => { cur = Math.max(0, Math.min(n - 1, i)); place(); mark(); };
+  const mark = () => {
+    count.textContent = (cur + 1) + " / " + n;
+    prev.disabled = cur === 0; next.disabled = cur === n - 1;
+    dots.querySelectorAll("button").forEach((d, i) => d.setAttribute("aria-current", i === cur));
+  };
+  function show(i){
+    idx = i;
+    const s = scope[i], p = bySlug(s), ph = photosOf(s);
+    n = Math.max(1, ph.length);
+    track.innerHTML = ph.length
+      ? ph.map((src, j) => '<figure class="gal-slide"><img src="' + src + '" alt="' + esc(p.n) + ', photo ' + (j + 1) + ' of ' + ph.length + '" draggable="false"></figure>').join("")
+      : '<div class="gal-slide gal-ph"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photos of ' + esc(p.n) + ' coming soon</span></div>';
+    cur = 0;
+    track.classList.add("dragging"); place(); void track.offsetWidth; track.classList.remove("dragging");   /* jump to photo 1 without animation */
+    const multi = n > 1;
+    track.classList.toggle("multi", multi);
+    prev.hidden = next.hidden = count.hidden = dots.hidden = !multi;
+    dots.innerHTML = multi ? ph.map((_, j) => '<button type="button" aria-label="Show photo ' + (j + 1) + '"></button>').join("") : "";
+    $("gal-kicker").textContent = p.state + " · " + p.t;
+    $("gal-title").textContent = p.n;
+    $("gal-desc").textContent = p.d;
+    more.href = "#" + p.k; more.textContent = "More about " + p.state + " →";
+    more.hidden = location.hash === "#" + p.k;             /* already on that state's page */
+    const a = scope[i - 1] && bySlug(scope[i - 1]), b = scope[i + 1] && bySlug(scope[i + 1]);
+    pPrev.hidden = !a; pNext.hidden = !b;
+    if (a) { pPrev.textContent = "‹ " + a.n; pPrev.setAttribute("aria-label", "Previous place: " + a.n); }
+    if (b) { pNext.textContent = b.n + " ›"; pNext.setAttribute("aria-label", "Next place: " + b.n); }
+    pNext.style.marginLeft = "auto";
+    mark();
+  }
+  const close = () => { if (dlg.open) dlg.close(); document.documentElement.classList.remove("gal-open"); };
+  const unlock = () => document.documentElement.classList.remove("gal-open");
+  dlg.addEventListener("cancel", unlock);   /* Escape key */
+  dlg.addEventListener("close", unlock);
+  function open(s, list){
+    scope = list.length ? list : [s];
+    show(Math.max(0, scope.indexOf(s)));
+    if (!dlg.open) { dlg.showModal(); document.documentElement.classList.add("gal-open"); }
+    dlg.scrollTop = 0;
+  }
+
+  /* Any place card (Popular destinations or a state page) opens the pop-up */
+  document.addEventListener("click", e => {
+    const card = e.target.closest(".place[data-place]");
+    if (!card) return;
+    e.preventDefault(); e.stopPropagation();
+    const list = [...card.parentElement.querySelectorAll(".place[data-place]")].map(c => c.dataset.place);
+    open(card.dataset.place, list);
+  }, true);
+
+  /* Swipe with a finger (phones) or drag with a mouse (computers). The photo follows the finger;
+     letting go past 15% of the width, or with a quick flick, moves to the next/previous photo. */
+  let drag = null;
+  track.addEventListener("pointerdown", e => {
+    if (n < 2 || (e.pointerType === "mouse" && e.button !== 0)) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), dx: 0, active: false };
+  });
+  track.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.active) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }   /* up/down = scrolling the pop-up, not a swipe */
+      if (Math.abs(dx) < 6) return;
+      drag.active = true; track.classList.add("dragging");
+      try { track.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    e.preventDefault();
+    drag.dx = (cur === 0 && dx > 0) || (cur === n - 1 && dx < 0) ? dx * 0.3 : dx;     /* resist at the first/last photo */
+    place(drag.dx);
+  });
+  const endDrag = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.active) return;
+    track.classList.remove("dragging");
+    const w = track.clientWidth || 1, fast = Math.abs(d.dx) / Math.max(1, Date.now() - d.t) > 0.5;
+    if ((Math.abs(d.dx) > w * 0.15 || (fast && Math.abs(d.dx) > 20)) && e.type !== "pointercancel") go(cur + (d.dx < 0 ? 1 : -1));
+    else go(cur);
+  };
+  track.addEventListener("pointerup", endDrag);
+  track.addEventListener("pointercancel", endDrag);
+  /* Only the strip itself losing the finger ends a swipe (the photo underneath hands the finger over when the swipe starts) */
+  track.addEventListener("lostpointercapture", e => { if (e.target === track && drag && drag.active) endDrag(e); });
+  /* Leaving the page (browser Back, a link) closes the pop-up */
+  window.addEventListener("hashchange", () => { if (dlg.open) close(); });
+  prev.addEventListener("click", () => go(cur - 1));
+  next.addEventListener("click", () => go(cur + 1));
+  dots.addEventListener("click", e => { const d = e.target.closest("button"); if (d) go([...dots.children].indexOf(d)); });
+  pPrev.addEventListener("click", () => show(idx - 1));
+  pNext.addEventListener("click", () => show(idx + 1));
+  $("gal-close").addEventListener("click", close);
+  dlg.addEventListener("click", e => { if (e.target === dlg) close(); });     /* click on the dark area outside */
+  dlg.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const d = e.key === "ArrowRight" ? 1 : -1;
+    if (n > 1 && cur + d >= 0 && cur + d < n) go(cur + d);       /* next photo first... */
+    else if (scope[idx + d]) show(idx + d);                       /* ...then the next place */
+  });
+  plan.addEventListener("click", () => {
+    const p = bySlug(scope[idx]), msg = document.getElementById("f-msg");
+    if (msg && !msg.value.trim()) msg.value = "I'd like to visit " + p.n + ".";
+    close();
+  });
+  more.addEventListener("click", () => { pendingPlace = scope[idx]; close(); });
+})();
 
 /* Food and culture */
 document.getElementById("culture-grid").innerHTML = Object.entries(STATES).map(([k,st]) =>
@@ -904,6 +1238,34 @@ document.getElementById("culture-grid").innerHTML = Object.entries(STATES).map((
   '<div><dt>Art forms</dt><dd>' + esc(st.arts) + '</dd></div>' +
   '<div><dt>Shopping</dt><dd>' + esc(st.shop) + '</dd></div></dl>' +
   '<a class="more" href="#' + k + '">More about ' + st.name + ' →</a></article>').join("");
+
+/* Sections marked data-fold start closed. The arrow on the right of the heading (or a click on the
+   heading) opens and closes them. A menu link to the section (e.g. "Travel guide") opens it. */
+document.querySelectorAll("section[data-fold]").forEach(sec => {
+  const head = sec.querySelector(".head"), body = head.nextElementSibling, name = head.querySelector("h2").textContent;
+  if (!body.id) body.id = sec.id + "-body";
+  head.classList.add("fold-head"); body.classList.add("fold-body");
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "fold-arrow"; btn.id = sec.id + "-toggle";
+  btn.setAttribute("aria-controls", body.id);
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  head.appendChild(btn);
+  const set = (open, animate) => {
+    body.hidden = !open;
+    sec.classList.toggle("closed", !open);
+    btn.setAttribute("aria-expanded", open);
+    btn.setAttribute("aria-label", (open ? "Hide " : "Show ") + name);
+    btn.title = open ? "Hide" : "Show";
+    if (open && animate) { body.classList.remove("opening"); void body.offsetWidth; body.classList.add("opening"); }
+  };
+  set(location.hash === "#" + sec.id, false);
+  head.addEventListener("click", () => {
+    const open = body.hidden;
+    set(open, true);
+    if (!open && sec.getBoundingClientRect().top < 0) sec.scrollIntoView({block:"start"});
+  });
+  document.addEventListener("click", e => { if (e.target.closest('a[href="#' + sec.id + '"]') && body.hidden) set(true, false); });
+});
 
 /* State pages (#kerala, #karnataka, #tamil-nadu) */
 function renderState(k){
@@ -996,7 +1358,7 @@ route();
       e.preventDefault();
       document.querySelector('.filters button[data-f="all"]').click();
       const c = [...document.querySelectorAll("#grid .pkg")].find(el => el.querySelector("h3").textContent === it.pkg);
-      if (c) { c.scrollIntoView({block:"center"}); c.classList.add("hl-pkg"); setTimeout(() => c.classList.remove("hl-pkg"), 2500); }
+      if (c) { pkgFold.reveal(c); c.scrollIntoView({block:"center"}); c.classList.add("hl-pkg"); setTimeout(() => c.classList.remove("hl-pkg"), 2500); }
     }
     setOpen(false);
   });
