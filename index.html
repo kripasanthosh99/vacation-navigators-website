@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vacation Navigators</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='32 58 145 145'%3E%3Cpath d='M42 82H93L81.2 104.6L80.2 97H68L91 129.5V157.4L90.1 158.6Z' fill='%23f2a72a'/%3E%3Cpath d='M121 82H136.6L119.9 105.4L112.9 98Z' fill='%23ecb04a'/%3E%3Cpath d='M95 82H97L153 139.5V82H167V178.6L108 126V157.6H95Z' fill='%23f07f21'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -39,6 +40,7 @@ header{background:var(--green-deep);color:#fff;position:sticky;top:0;z-index:10}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;max-width:1140px;margin:0 auto;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand svg{flex:none}
+.brand .vn-mark{display:block;height:36px;width:auto}
 .brand b{font-family:var(--display);font-weight:400;font-size:1.35rem;letter-spacing:.01em}
 .nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
 .nav ul a{text-decoration:none;font-weight:500;font-size:.95rem;opacity:.9}
@@ -265,7 +267,7 @@ dialog.enq-dlg::backdrop{background:rgba(5,25,20,.6)}
 .share-btn{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
 .share-btn:hover{background:rgba(255,255,255,.1)}
 .nav-actions{display:flex;gap:10px;align-items:center}
-.share-menu{position:absolute;right:0;top:calc(100% + 10px);background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:10px;min-width:230px;display:none;flex-direction:column;gap:4px;z-index:20}
+.share-menu{position:absolute;right:0;top:calc(100% + 10px);background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:10px;min-width:230px;max-width:calc(100vw - 24px);display:none;flex-direction:column;gap:4px;z-index:20}
 .share-menu.open{display:flex}
 .share-menu a,.share-menu button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;text-decoration:none;font:600 .95rem var(--body);color:var(--ink);background:none;border:0;cursor:pointer;text-align:left;width:100%}
 .share-menu a:hover,.share-menu button:hover{background:var(--leaf)}
@@ -475,10 +477,16 @@ dialog.drawer::backdrop{background:rgba(5,25,20,.55)}
 <header>
   <nav class="nav" aria-label="Main">
     <a class="brand" href="#top" aria-label="Vacation Navigators home">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-        <circle cx="17" cy="17" r="15.5" fill="none" stroke="#f0a81c" stroke-width="2"/>
-        <path d="M17 5 L20.5 17 L17 29 L13.5 17 Z" fill="#f0a81c"/>
-        <path d="M17 5 L20.5 17 L13.5 17 Z" fill="#fff"/>
+      <!-- VN logo (gold V, orange N), same drawing as logo/vn-original-mark.svg -->
+      <svg class="vn-mark" width="46" height="36" viewBox="41 81 127 98.6" aria-hidden="true">
+        <defs>
+          <linearGradient id="vnh-v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7b83a"/><stop offset="1" stop-color="#ec991d"/></linearGradient>
+          <linearGradient id="vnh-arm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebb653"/><stop offset="1" stop-color="#efa52c"/></linearGradient>
+          <linearGradient id="vnh-n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f38d2c"/><stop offset="1" stop-color="#ed7215"/></linearGradient>
+        </defs>
+        <path d="M42 82 H93 L81.2 104.6 L80.2 97 H68 L91 129.5 V157.4 L90.1 158.6 Z" fill="url(#vnh-v)"/>
+        <path d="M121 82 H136.6 L119.9 105.4 L112.9 98 Z" fill="url(#vnh-arm)"/>
+        <path d="M95 82 H97 L153 139.5 V82 H167 V178.6 L108 126 V157.6 H95 Z" fill="url(#vnh-n)"/>
       </svg>
       <b>Vacation Navigators</b>
     </a>
@@ -1331,7 +1339,18 @@ const SHARE_TEXT = "Check out Vacation Navigators: tour packages for Kerala, Kar
   document.getElementById("sh-mail").href = "mailto:?subject=" + encodeURIComponent("Vacation Navigators") + "&body=" + t + "%0A" + u;
   document.getElementById("sh-url").textContent = SITE_URL;
   const close = () => { menu.classList.remove("open"); btn.setAttribute("aria-expanded","false"); };
-  btn.addEventListener("click", e => { e.stopPropagation(); const o = menu.classList.toggle("open"); btn.setAttribute("aria-expanded", o); });
+  /* Keep the menu inside the screen: it opens under the button, and slides left or right
+     if it would run past an edge (on phones the Share button sits at the left of the header) */
+  const fit = () => {
+    menu.style.right = "0px";
+    const r = menu.getBoundingClientRect(), gap = 12;
+    let shift = 0;
+    if (r.left < gap) shift = r.left - gap;
+    else if (r.right > innerWidth - gap) shift = r.right - (innerWidth - gap);
+    menu.style.right = shift + "px";
+  };
+  btn.addEventListener("click", e => { e.stopPropagation(); const o = menu.classList.toggle("open"); btn.setAttribute("aria-expanded", o); if (o) fit(); });
+  window.addEventListener("resize", () => { if (menu.classList.contains("open")) fit(); });
   document.addEventListener("click", e => { if(!menu.contains(e.target)) close(); });
   document.addEventListener("keydown", e => { if(e.key === "Escape") close(); });
   document.getElementById("sh-copy").addEventListener("click", async e => {
